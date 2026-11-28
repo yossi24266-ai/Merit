@@ -115,7 +115,8 @@ data class PlayerControlAction(
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+    // Merit: inactive player buttons are faint glass so they sit lightly on the glass dock.
+    return if (darkTheme) Color.White.copy(alpha = 0.08f) else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
 }
 
 @Composable
@@ -151,6 +152,26 @@ fun PlayerPrimaryControls(
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
 ) {
+    // Merit: full-size player controls use the glowing orb layout; compact bars and TV keep the pill layout.
+    if (buttonHeight >= 52.dp && !LocalIsTv.current) {
+        MeritPlayerControls(
+            isPlaying = isPlaying,
+            isLoading = isLoading,
+            showLoadingIndicator = showLoadingIndicator,
+            playText = playText,
+            pauseText = pauseText,
+            previousText = previousText,
+            nextText = nextText,
+            onSkipPrevious = onSkipPrevious,
+            onTogglePlay = onTogglePlay,
+            onSkipNext = onSkipNext,
+            sideContentColor = sideButtonContentColor,
+            playSize = buttonHeight + 8.dp,
+            modifier = modifier,
+            playPauseFocusRequester = playPauseFocusRequester,
+        )
+        return
+    }
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
     val nextInteractionSource = remember { MutableInteractionSource() }

@@ -165,7 +165,9 @@ import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
-import com.metrolist.shared.ui.theme.meritGlowBorder
+import com.metrolist.shared.ui.theme.meritGlassBorder
+import com.metrolist.shared.ui.theme.meritGlassColor
+import com.metrolist.shared.ui.theme.meritGlassSheen
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -658,7 +660,10 @@ internal fun MiniPlayerCard(
                 }
         }
     }
-    val backgroundColor = if (useSolidBlackMiniPlayer) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+    // Merit: the default mini player is frosted glass.
+    val useGlassMiniPlayer = !useSolidBlackMiniPlayer && !useGradientMiniPlayer && !useBlurMiniPlayer
+    val backgroundColor =
+        if (useSolidBlackMiniPlayer) Color.Black else meritGlassColor(MaterialTheme.colorScheme, opacity = 0.88f)
     val contentColor =
         if (useSolidBlackMiniPlayer || useGradientMiniPlayer || useBlurMiniPlayer) Color.White else MaterialTheme.colorScheme.onSurface
     val secondaryContentColor = contentColor.copy(alpha = 0.7f)
@@ -745,12 +750,15 @@ internal fun MiniPlayerCard(
         color = backgroundColor,
         border =
             if (isModern) {
-                meritGlowBorder(MaterialTheme.colorScheme)
+                meritGlassBorder(MaterialTheme.colorScheme)
             } else {
                 null
             },
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            if (useGlassMiniPlayer) {
+                Box(Modifier.matchParentSize().background(meritGlassSheen(MaterialTheme.colorScheme)))
+            }
             if (useBlurMiniPlayer) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(

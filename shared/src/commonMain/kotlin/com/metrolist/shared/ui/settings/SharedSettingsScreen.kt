@@ -129,6 +129,7 @@ import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.ui.theme.meritAurora
+import com.metrolist.shared.ui.theme.meritGlassColor
 
 @Composable
 fun SharedSettingsScreen(
@@ -1020,7 +1021,11 @@ internal fun SettingsNavigationRow(
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
     val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+        if (pressed) {
+            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.9f)
+        } else {
+            meritGlassColor(MaterialTheme.colorScheme, opacity = 0.7f)
+        },
         label = "settingsRootRow",
     )
     Row(

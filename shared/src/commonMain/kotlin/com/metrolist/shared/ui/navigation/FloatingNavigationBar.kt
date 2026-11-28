@@ -55,6 +55,9 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.theme.meritGlowBorder
 import com.metrolist.shared.ui.theme.meritGlowBrush
 import com.metrolist.shared.ui.theme.meritGlowShadow
+import com.metrolist.shared.ui.theme.meritGlassColor
+import com.metrolist.shared.ui.theme.meritGlass
+import androidx.compose.ui.graphics.Color
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
@@ -130,11 +133,11 @@ private fun <T> FloatingNavigationBar(
                 Modifier
                     .wrapContentWidth()
                     .height(FloatingBarHeight)
-                    .meritGlowShadow(CircleShape, MaterialTheme.colorScheme.primary, FloatingBarShadow),
+                    .meritGlowShadow(CircleShape, MaterialTheme.colorScheme.primary, FloatingBarShadow)
+                    .meritGlass(CircleShape, MaterialTheme.colorScheme, opacity = 0.82f),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            border = meritGlowBorder(MaterialTheme.colorScheme, 1.dp),
         ) {
             Row(
                 modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
@@ -155,7 +158,7 @@ private fun <T> FloatingNavigationBar(
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
             val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else meritGlassColor(MaterialTheme.colorScheme, 0.82f),
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(

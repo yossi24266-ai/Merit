@@ -38,10 +38,11 @@ fun animateCurrentSongColors(
         label = "currentSongColors",
     )
     return CurrentSongColors(
-        container = lerp(container, colorScheme.primaryContainer, progress),
-        content = lerp(content, colorScheme.onPrimaryContainer, progress),
-        subtitle = lerp(subtitle, colorScheme.onPrimaryContainer, progress),
-        link = lerp(colorScheme.primary, colorScheme.onPrimaryContainer, progress),
+        // Merit: the playing row is a soft violet glass highlight with the title lit in the theme colour.
+        container = lerp(container, colorScheme.primary.copy(alpha = 0.16f), progress),
+        content = lerp(content, colorScheme.primary, progress),
+        subtitle = lerp(subtitle, colorScheme.onSurfaceVariant, progress),
+        link = colorScheme.primary,
     )
 }
 

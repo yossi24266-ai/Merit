@@ -84,6 +84,7 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.theme.meritGlass
 
 @Composable
 internal fun Modifier.focusedPlayerBorder(
@@ -163,7 +164,10 @@ internal fun PlayerBottomControls(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 8.dp),
+                    .padding(bottom = 8.dp)
+                    // Merit: the player's action buttons sit together on one glass dock.
+                    .meritGlass(RoundedCornerShape(50), MaterialTheme.colorScheme, opacity = 0.4f)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
