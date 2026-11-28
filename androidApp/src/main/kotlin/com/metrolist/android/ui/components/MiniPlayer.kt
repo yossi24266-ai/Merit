@@ -165,6 +165,7 @@ import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
+import com.metrolist.shared.ui.theme.meritGlowBorder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -744,7 +745,7 @@ internal fun MiniPlayerCard(
         color = backgroundColor,
         border =
             if (isModern) {
-                BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                meritGlowBorder(MaterialTheme.colorScheme)
             } else {
                 null
             },

@@ -394,7 +394,8 @@ class Settings(
     var expressiveMiniPlayerShapeMotion by preference(ExpressiveMiniPlayerShapeMotionKey, true)
 
     var miniplayerFocusMode by preference(false)
-    var miniPlayerBackgroundStyle by preference("DEFAULT")
+    // Merit defaults: glowing gradient player, gradient mini player pill and floating nav bar.
+    var miniPlayerBackgroundStyle by preference("GRADIENT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
@@ -403,7 +404,7 @@ class Settings(
 
     val isPlayerCastButtonVisible: Boolean
         get() = castEnabled && showPlayerCastButton
-    var playerBackgroundStyle by preference(PlayerBackgroundStyle.SOLID)
+    var playerBackgroundStyle by preference(PlayerBackgroundStyle.ANIMATED_GRADIENT)
     var sliderStyle by preference(SliderStyle.DEFAULT)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
     var playbackSpeed by preference(PlaybackSpeedKey, 1f)
@@ -434,7 +435,7 @@ class Settings(
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
     var playerType by preference(PlayerType.MODERN)
-    var miniPlayerType by preference(MiniPlayerType.EXPRESSIVE)
+    var miniPlayerType by preference(MiniPlayerType.MODERN)
     var useRoundedRectPlayButton by preference(false)
     var cropAlbumArt by preference(true)
     var swapPlayerControls by preference(false)
@@ -444,7 +445,7 @@ class Settings(
     var enableLandscapeScaling by preference(EnableLandscapeScalingKey, false)
     var forceBottomNavBar by preference(ForceBottomNavBarKey, false)
     var slimNavBar by preference(SlimNavBarKey, false)
-    var floatingNavBar by preference(FloatingNavBarKey, false)
+    var floatingNavBar by preference(FloatingNavBarKey, true)
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)

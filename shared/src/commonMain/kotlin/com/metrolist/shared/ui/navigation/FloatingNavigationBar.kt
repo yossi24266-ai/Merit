@@ -49,12 +49,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.theme.meritGlowBorder
+import com.metrolist.shared.ui.theme.meritGlowShadow
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
+private val FloatingBarShadow = 14.dp
 private val NavSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 700f)
 
 @Composable
@@ -118,12 +120,17 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Merit: the pill glows in the theme colours.
         Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
+            modifier =
+                Modifier
+                    .wrapContentWidth()
+                    .height(FloatingBarHeight)
+                    .meritGlowShadow(CircleShape, MaterialTheme.colorScheme.primary, FloatingBarShadow),
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = FloatingBarShadow,
+            border = meritGlowBorder(MaterialTheme.colorScheme, 1.dp),
         ) {
             Row(
                 modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
@@ -153,11 +160,15 @@ private fun <T> FloatingNavigationBar(
             )
             Surface(
                 onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+                modifier =
+                    Modifier
+                        .size(FloatingBarHeight)
+                        .meritGlowShadow(CircleShape, MaterialTheme.colorScheme.secondary, FloatingBarShadow)
+                        .then(itemModifier(separateItem.key)),
                 shape = CircleShape,
                 color = container,
                 contentColor = content,
-                shadowElevation = FloatingBarShadow,
+                border = meritGlowBorder(MaterialTheme.colorScheme, 1.dp),
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     Icon(

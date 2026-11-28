@@ -5775,4 +5775,21 @@
     <string name="theme_preset_midnight">Midnight</string>
     <string name="theme_preset_neon">Neon</string>
     <string name="theme_preset_graphite">Graphite</string>
+    <!-- Merit: extra MetroEQ presets. -->
+    <string name="metroeq_preset_merit">Merit signature</string>
+    <string name="metroeq_preset_deep_bass">Deep bass</string>
+    <string name="metroeq_preset_hip_hop">Hip-hop</string>
+    <string name="metroeq_preset_rnb">R&amp;B</string>
+    <string name="metroeq_preset_party">Party</string>
+    <string name="metroeq_preset_latin">Latin</string>
+    <string name="metroeq_preset_metal">Metal</string>
+    <string name="metroeq_preset_jazz">Jazz</string>
+    <string name="metroeq_preset_classical">Classical</string>
+    <string name="metroeq_preset_piano">Piano</string>
+    <string name="metroeq_preset_lofi">Lo-fi</string>
+    <string name="metroeq_preset_late_night">Late night</string>
+    <string name="metroeq_preset_spoken">Podcasts and voice</string>
+    <string name="metroeq_preset_headphones">Headphones</string>
+    <string name="metroeq_preset_small_speakers">Phone speaker</string>
+    <string name="metroeq_preset_car">Car</string>
 </resources>

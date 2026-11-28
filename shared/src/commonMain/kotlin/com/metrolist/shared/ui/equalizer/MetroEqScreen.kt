@@ -569,6 +569,22 @@ private fun presetName(preset: EqualizerPreset): String =
             EqualizerPreset.ACOUSTIC -> Res.string.metroeq_preset_acoustic
             EqualizerPreset.LOUDNESS -> Res.string.metroeq_preset_loudness
             EqualizerPreset.V_SHAPE -> Res.string.metroeq_preset_v_shape
+            EqualizerPreset.MERIT -> Res.string.metroeq_preset_merit
+            EqualizerPreset.DEEP_BASS -> Res.string.metroeq_preset_deep_bass
+            EqualizerPreset.HIP_HOP -> Res.string.metroeq_preset_hip_hop
+            EqualizerPreset.RNB -> Res.string.metroeq_preset_rnb
+            EqualizerPreset.PARTY -> Res.string.metroeq_preset_party
+            EqualizerPreset.LATIN -> Res.string.metroeq_preset_latin
+            EqualizerPreset.METAL -> Res.string.metroeq_preset_metal
+            EqualizerPreset.JAZZ -> Res.string.metroeq_preset_jazz
+            EqualizerPreset.CLASSICAL -> Res.string.metroeq_preset_classical
+            EqualizerPreset.PIANO -> Res.string.metroeq_preset_piano
+            EqualizerPreset.LOFI -> Res.string.metroeq_preset_lofi
+            EqualizerPreset.LATE_NIGHT -> Res.string.metroeq_preset_late_night
+            EqualizerPreset.SPOKEN -> Res.string.metroeq_preset_spoken
+            EqualizerPreset.HEADPHONES -> Res.string.metroeq_preset_headphones
+            EqualizerPreset.SMALL_SPEAKERS -> Res.string.metroeq_preset_small_speakers
+            EqualizerPreset.CAR -> Res.string.metroeq_preset_car
         },
     )
 

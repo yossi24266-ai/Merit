@@ -230,6 +230,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.asGlowColor
+import com.metrolist.shared.ui.theme.meritGlowShadow
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -856,6 +858,8 @@ fun PlayerScreen(
         }
 
     val albumArtShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+    // Merit: the album art glows in its own colour, falling back to the theme's primary colour.
+    val artworkGlowColor = gradientColors.firstOrNull()?.asGlowColor() ?: palette.primary
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {
@@ -1832,6 +1836,7 @@ fun PlayerScreen(
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
+                                                                        .meritGlowShadow(albumArtShape, artworkGlowColor, 32.dp)
                                                                         .clip(albumArtShape),
                                                             ) {
                                                                 CrossfadeArtwork(
