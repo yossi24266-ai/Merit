@@ -44,6 +44,9 @@ import com.metrolist.shared.ui.theme.customThemeColors
 import com.metrolist.shared.ui.theme.saveCustomThemeColors
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import com.metrolist.shared.generated.resources.merit_look_card
+import com.metrolist.shared.generated.resources.merit_look_spotlight
+import com.metrolist.shared.generated.resources.merit_look_vinyl
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
@@ -640,14 +643,20 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
     }
 
     if (SettingsPageId.PLAYER_STYLE in host.availablePages) {
+        // Merit player looks: Spotlight (full-bleed), Vinyl (spinning record) and Card (rounded square).
+        val vinylChoiceId = "VINYL"
         val thumbnailChoices =
             listOf(
-                SettingsChoice(PlayerThumbnailStyle.COMPACT.name, stringResource(Res.string.compact_rounded)),
-                SettingsChoice(PlayerThumbnailStyle.FULLSCREEN.name, stringResource(Res.string.full_screen)),
+                SettingsChoice(PlayerThumbnailStyle.FULLSCREEN.name, stringResource(Res.string.merit_look_spotlight)),
+                SettingsChoice(vinylChoiceId, stringResource(Res.string.merit_look_vinyl)),
+                SettingsChoice(PlayerThumbnailStyle.COMPACT.name, stringResource(Res.string.merit_look_card)),
             )
-        val selectedThumbnailStyle =
-            settings.playerThumbnailStyle.takeIf { style -> thumbnailChoices.any { it.id == style.name } }
-                ?: PlayerThumbnailStyle.COMPACT
+        val selectedThumbnailChoiceId =
+            when {
+                settings.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN -> PlayerThumbnailStyle.FULLSCREEN.name
+                settings.playerVinylArtwork -> vinylChoiceId
+                else -> PlayerThumbnailStyle.COMPACT.name
+            }
         val playerTypeChoices =
             if (host.platform == SettingsPlatform.DESKTOP) {
                 listOf(
@@ -713,13 +722,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     choice(
                         id = "playerThumbnailStyle",
                         title = stringResource(Res.string.player_thumbnail_style),
-                        valueLabel = thumbnailChoices.first { it.id == selectedThumbnailStyle.name }.label,
+                        valueLabel = thumbnailChoices.first { it.id == selectedThumbnailChoiceId }.label,
                         choices = thumbnailChoices,
-                        selectedChoiceId = selectedThumbnailStyle.name,
+                        selectedChoiceId = selectedThumbnailChoiceId,
                         description = stringResource(Res.string.settings_thumbnail_shape_summary),
                     ) { selected ->
-                        val style = PlayerThumbnailStyle.valueOf(selected)
-                        settings.playerThumbnailStyle = style
+                        settings.playerVinylArtwork = selected == vinylChoiceId
+                        settings.playerThumbnailStyle =
+                            if (selected == vinylChoiceId) PlayerThumbnailStyle.COMPACT else PlayerThumbnailStyle.valueOf(selected)
                     }
                 }
                 choice(

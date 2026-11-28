@@ -5819,4 +5819,7 @@
     <string name="merit_save_failed">Couldn't save %1$s</string>
     <string name="merit_made_by">Made by %1$s</string>
     <string name="merit_about_tagline">Free and open source, built on Metrolist</string>
+    <string name="merit_look_spotlight">Spotlight</string>
+    <string name="merit_look_vinyl">Vinyl</string>
+    <string name="merit_look_card">Card</string>
 </resources>

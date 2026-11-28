@@ -396,7 +396,11 @@ class Settings(
     var miniplayerFocusMode by preference(false)
     // Merit defaults: glowing gradient player, glass mini player pill and floating nav bar.
     var miniPlayerBackgroundStyle by preference("DEFAULT")
-    var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
+    // Merit: Spotlight (full-bleed artwork) is the default player look.
+    var playerThumbnailStyle by preference(PlayerThumbnailStyle.FULLSCREEN)
+
+    // Merit: with the Card artwork style, show the artwork as a spinning record instead.
+    var playerVinylArtwork by preference(false)
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
     var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)

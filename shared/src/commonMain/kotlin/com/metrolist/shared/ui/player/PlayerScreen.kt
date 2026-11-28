@@ -249,6 +249,13 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 import com.metrolist.shared.ui.components.meritPlayerGlassButtonColor
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.metrolist.shared.ui.theme.meritGlowBrush
 
 @Composable
 internal fun Modifier.artworkSwipe(
@@ -858,7 +865,18 @@ fun PlayerScreen(
             }
         }
 
-    val albumArtShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+    // Merit Vinyl look: the artwork is a record that turns while music plays and stops where it is on pause.
+    val vinylArtwork = Settings.shared.playerVinylArtwork && playerThumbnailStyle == PlayerThumbnailStyle.COMPACT
+    val albumArtShape: Shape = if (vinylArtwork) CircleShape else RoundedCornerShape(PlayerArtworkCornerRadius)
+    val vinylRotation = remember { Animatable(0f) }
+    LaunchedEffect(vinylArtwork, isPlaying) {
+        if (vinylArtwork && isPlaying) {
+            while (true) {
+                vinylRotation.animateTo(vinylRotation.value + 360f, tween(VinylTurnMillis, easing = LinearEasing))
+                vinylRotation.snapTo(vinylRotation.value % 360f)
+            }
+        }
+    }
     // Merit: the album art glows in its own colour, falling back to the theme's primary colour.
     val artworkGlowColor = gradientColors.firstOrNull()?.asGlowColor() ?: palette.primary
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
@@ -1838,7 +1856,18 @@ fun PlayerScreen(
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
                                                                         .meritGlowShadow(albumArtShape, artworkGlowColor, 32.dp)
-                                                                        .clip(albumArtShape),
+                                                                        .clip(albumArtShape)
+                                                                        .then(
+                                                                            if (vinylArtwork) {
+                                                                                Modifier.border(
+                                                                                    3.dp,
+                                                                                    meritGlowBrush(MaterialTheme.colorScheme),
+                                                                                    CircleShape,
+                                                                                )
+                                                                            } else {
+                                                                                Modifier
+                                                                            },
+                                                                        ),
                                                             ) {
                                                                 CrossfadeArtwork(
                                                                     animate = LocalPlayerContentActive.current,
@@ -1846,9 +1875,15 @@ fun PlayerScreen(
                                                                     nextUrl = crossfadeNextArtworkUrl,
                                                                     progress = artworkCrossfadeProgress,
                                                                     contentDescription = stringResource(Res.string.album_art),
-                                                                    modifier = Modifier.fillMaxSize(),
+                                                                    modifier =
+                                                                        Modifier
+                                                                            .fillMaxSize()
+                                                                            .graphicsLayer {
+                                                                                if (vinylArtwork) rotationZ = vinylRotation.value
+                                                                            },
                                                                     contentScale = ContentScale.Crop,
                                                                 )
+                                                                if (vinylArtwork) MeritVinylOverlay(Modifier.fillMaxSize())
                                                                 if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
                                                             }
                                                         }
@@ -2590,3 +2625,33 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
+
+private const val VinylTurnMillis = 24_000
+
+/** Grooves and a centre label hole drawn over the artwork in the Vinyl look. */
+@Composable
+private fun MeritVinylOverlay(modifier: Modifier) {
+    val labelColor = MaterialTheme.colorScheme.surface
+    val accent = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        val center = size.center
+        val radius = size.minDimension / 2f
+        for (i in 1..6) {
+            drawCircle(
+                color = Color.White.copy(alpha = 0.07f),
+                radius = radius * (0.38f + i * 0.095f),
+                center = center,
+                style = Stroke(width = 1.dp.toPx()),
+            )
+        }
+        drawCircle(color = labelColor, radius = radius * 0.13f, center = center)
+        drawCircle(
+            color = Color.White.copy(alpha = 0.35f),
+            radius = radius * 0.13f,
+            center = center,
+            style = Stroke(width = 1.5.dp.toPx()),
+        )
+        drawCircle(color = accent, radius = radius * 0.035f, center = center)
+    }
+}

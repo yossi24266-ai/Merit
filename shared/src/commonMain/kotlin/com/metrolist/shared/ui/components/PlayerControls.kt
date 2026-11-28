@@ -511,8 +511,8 @@ fun PlayerLikeShareButtons(
                         val shareShape = ButtonGroupDefaults.connectedLeadingButtonShape
                         Surface(
                             shape = shareShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = glassContainer,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
