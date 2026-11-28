@@ -115,9 +115,14 @@ data class PlayerControlAction(
 @Composable
 internal fun playerInactiveControlContainerColor(): Color {
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
-    // Merit: inactive player buttons are faint glass so they sit lightly on the glass dock.
-    return if (darkTheme) Color.White.copy(alpha = 0.08f) else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+    // Merit: inactive player buttons are clear so only their icons sit on the glass dock.
+    return if (darkTheme) Color.Transparent else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
 }
+
+/** Frosted glass fill for round player buttons such as share, like, collapse and cast. */
+@Composable
+internal fun meritPlayerGlassButtonColor(darkTheme: Boolean = Settings.shared.getCurrentThemeIsDark()): Color =
+    if (darkTheme) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
 
 @Composable
 fun Modifier.playerControlBlend(): Modifier {
@@ -469,17 +474,19 @@ fun PlayerLikeShareButtons(
         }
     }
 
+    // Merit: share and like are frosted glass; a liked song lights up in the theme colour.
+    val glassContainer = meritPlayerGlassButtonColor(darkTheme)
     val buttonColors =
         ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f),
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-            checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerColor = glassContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            checkedContainerColor = glassContainer,
+            checkedContentColor = MaterialTheme.colorScheme.onSurface,
         )
     val likeButtonColors =
         ToggleButtonDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            containerColor = glassContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
             checkedContainerColor = MaterialTheme.colorScheme.primary,
             checkedContentColor = MaterialTheme.colorScheme.onPrimary,
         )

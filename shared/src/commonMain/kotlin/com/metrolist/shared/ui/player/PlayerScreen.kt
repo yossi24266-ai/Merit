@@ -248,6 +248,7 @@ import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import com.metrolist.shared.ui.components.meritPlayerGlassButtonColor
 
 @Composable
 internal fun Modifier.artworkSwipe(
@@ -1691,8 +1692,8 @@ fun PlayerScreen(
                                                         shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                         colors =
                                                             IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                containerColor = meritPlayerGlassButtonColor(),
+                                                                contentColor = MaterialTheme.colorScheme.onSurface,
                                                             ),
                                                         modifier =
                                                             Modifier
@@ -1727,13 +1728,13 @@ fun PlayerScreen(
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.primary
                                                                             } else {
-                                                                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                                                                meritPlayerGlassButtonColor()
                                                                             },
                                                                         contentColor =
                                                                             if (castState.isConnected) {
                                                                                 MaterialTheme.colorScheme.onPrimary
                                                                             } else {
-                                                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                                                                MaterialTheme.colorScheme.onSurface
                                                                             },
                                                                     ),
                                                                 modifier = Modifier.size(36.dp).playerControlBlend(),

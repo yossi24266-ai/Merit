@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -114,8 +115,13 @@ internal fun MeritPlayerControls(
                     .drawBehind {
                         // A ring that grows and fades out from the orb while music plays.
                         if (isPlaying) {
-                            val radius = size.minDimension / 2f * (1f + 0.35f * haloProgress)
-                            drawCircle(color = haloColor.copy(alpha = 0.35f * (1f - haloProgress)), radius = radius)
+                            val base = size.minDimension / 2f
+                            val radius = base * (1f + 0.4f * haloProgress)
+                            drawCircle(
+                                color = haloColor.copy(alpha = 0.55f * (1f - haloProgress)),
+                                radius = radius,
+                                style = Stroke(width = base * 0.06f * (1.4f - haloProgress)),
+                            )
                         }
                     }.graphicsLayer {
                         scaleX = playScale

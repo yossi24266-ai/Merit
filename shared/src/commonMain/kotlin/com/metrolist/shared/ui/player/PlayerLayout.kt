@@ -175,6 +175,7 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
+import com.metrolist.shared.ui.components.meritPlayerGlassButtonColor
 
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
@@ -1689,10 +1690,10 @@ internal fun PlayerActionRow(
             } else {
                 // Match the share button these replace while lyrics are visible.
                 FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = meritPlayerGlassButtonColor(),
+                    checkedContainerColor = meritPlayerGlassButtonColor(),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    checkedContentColor = MaterialTheme.colorScheme.onSurface,
                 )
             }
         val expandDescription = stringResource(Res.string.expand)
