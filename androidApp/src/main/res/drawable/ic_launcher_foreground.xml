@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merit "M" with play triangle. Single colour so widgets and the splash can tint it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/ic_launcher_glyph"
+        android:pathData="M36.53,65.17 L36.78,65.36 L43.05,63.00 L43.17,52.57 L53.04,59.83 L53.53,59.83 L59.12,56.54 L59.18,51.70 L59.74,50.90 L60.11,50.71 L60.86,50.71 L64.70,52.95 L71.34,48.35 L71.47,48.17 L71.41,41.96 L71.22,41.90 L53.66,52.57 L53.29,52.95 L52.79,52.45 L41.00,44.51 L37.09,41.96 L36.59,41.90ZM61.23,53.01 L60.98,53.19 L60.98,58.72 L61.23,58.90 L65.70,56.05 L65.51,55.68ZM71.10,54.93 L70.60,54.99 L63.22,59.90 L63.09,66.04 L71.16,66.10Z" />
+</vector>

@@ -1,0 +1,13 @@
+# Preserve bundled upstream license text verbatim.
+shared/src/commonMain/composeResources/files/licenses/glyphmind/** -whitespace
+
+# Merit: keep shell scripts and the Gradle wrapper with Unix line endings, even when committed from Windows.
+* text=auto
+*.sh text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.keystore binary
+*.jks binary
+*.webp binary
+*.png binary
+*.ttf binary

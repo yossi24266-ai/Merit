@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: the Merit "M" filling the icon area. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.09,85.91 L4.80,86.45 L22.71,79.71 L23.06,49.92 L51.25,70.67 L52.67,70.67 L68.63,61.27 L68.80,47.44 L70.40,45.13 L71.46,44.60 L73.59,44.60 L84.59,50.99 L103.56,37.87 L103.91,37.33 L103.73,19.60 L103.20,19.43 L53.02,49.92 L51.96,50.99 L50.54,49.57 L16.85,26.87 L5.68,19.60 L4.27,19.43ZM74.66,51.16 L73.95,51.70 L73.95,67.48 L74.66,68.01 L87.42,59.85 L86.89,58.79ZM102.85,56.66 L101.43,56.84 L80.33,70.84 L79.98,88.40 L103.02,88.57Z" />
+</vector>

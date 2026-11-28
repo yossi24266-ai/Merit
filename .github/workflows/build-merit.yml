@@ -1,0 +1,114 @@
+name: Build Merit APK
+
+# Builds a signed Merit APK on GitHub's free runners.
+# Run it from the Actions tab (Build Merit APK > Run workflow), or push to main.
+# The APK is attached to a GitHub Release (easy to download on a phone) and kept as a run artifact.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'fastlane/**'
+
+concurrency:
+  group: merit-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: Merit APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Free disk space
+        shell: bash
+        run: |
+          # The Android NDK, Gradle caches and the Kotlin build need room; drop toolchains this build never uses.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift || true
+          df -h /
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare Java 25 and Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: merit-android
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+
+      - name: Build Merit
+        shell: bash
+        env:
+          # Optional: add these as repository secrets to turn on Last.fm scrobbling.
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+        run: |
+          set -euo pipefail
+          # Size the Gradle heap to the runner: public repos get 16 GB, private repos less.
+          mem_gb=$(awk '/MemTotal/ { printf "%d", $2 / 1024 / 1024 }' /proc/meminfo)
+          heap_gb=$(( mem_gb - 3 ))
+          if (( heap_gb > 10 )); then heap_gb=10; fi
+          if (( heap_gb < 4 )); then heap_gb=4; fi
+          echo "Runner memory: ${mem_gb} GB, Gradle heap: ${heap_gb} GB"
+          # The izzy variant is the release build without Metrolist's self-updater or crash uploads.
+          ./gradlew :androidApp:assembleIzzy \
+            --no-daemon --no-configuration-cache --no-scan --stacktrace \
+            --max-workers="$(nproc)" \
+            -x :androidApp:lintVitalIzzy \
+            "-Dorg.gradle.jvmargs=-Xmx${heap_gb}g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+
+      - name: Collect APK
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          mkdir -p dist
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/izzy/*.apk)
+          if (( ${#apks[@]} == 0 )); then
+            echo "No APK was produced" >&2
+            exit 1
+          fi
+          cp "${apks[0]}" "dist/Merit-${version}.apk"
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs "dist/Merit-${version}.apk"
+          ls -lh dist
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Merit-${{ steps.apk.outputs.version }}-build${{ github.run_number }}
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.apk.outputs.version }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          tag="merit-${VERSION}-build${RUN_NUMBER}"
+          gh release create "$tag" dist/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Merit ${VERSION} (build ${RUN_NUMBER})" \
+            --notes "Download the APK below and open it on your Android phone to install or update Merit."

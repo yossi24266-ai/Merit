@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Merit keeps its violet brand colours instead of following the wallpaper. -->
+    <color name="ic_launcher_background">#FF7C3AED</color>
+    <color name="ic_launcher_glyph">#FFFFFFFF</color>
+</resources>
