@@ -779,9 +779,9 @@
     <!-- Translators: Confirmation prompt for wanna play favorite song; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Message explaining yeah; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for credits collaborators section in the About screen. -->
-    <string name="credits_collaborators_section">Collaborators</string>
-    <string name="credits_leads_section">Leads</string>
-    <string name="credits_creator_section">Creator</string>
+    <string name="credits_collaborators_section">Metrolist collaborators</string>
+    <string name="credits_leads_section">Metrolist leads</string>
+    <string name="credits_creator_section">Built on Metrolist, created by</string>
     <!-- Translators: Label for community and info in the About screen. -->
     <!-- Translators: Label for buy mo a coffee; retained for translation compatibility but not currently referenced by app code. -->
 
@@ -5817,4 +5817,6 @@
     <string name="merit_save_downloading">Downloading %1$s, then saving…</string>
     <string name="merit_save_done">Saved %1$s</string>
     <string name="merit_save_failed">Couldn't save %1$s</string>
+    <string name="merit_made_by">Made by %1$s</string>
+    <string name="merit_about_tagline">Free and open source, built on Metrolist</string>
 </resources>

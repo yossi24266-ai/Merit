@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +79,8 @@ internal fun rememberSaveAsFile(
     val applicationScope: CoroutineScope = koinInject()
     val scope = rememberCoroutineScope()
     var showPicker by remember(song?.id) { mutableStateOf(false) }
-    var pendingFormat by remember(song?.id) { mutableStateOf<AudioExportFormat?>(null) }
+    // Saveable so the choice survives the activity being recreated while the file picker is open.
+    var pendingFormat by rememberSaveable(song?.id) { mutableStateOf<AudioExportFormat?>(null) }
 
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->

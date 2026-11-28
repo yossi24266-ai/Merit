@@ -106,7 +106,7 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          tag="merit-${VERSION}-build${RUN_NUMBER}"
+          tag="v${VERSION}-build${RUN_NUMBER}"
           gh release create "$tag" dist/*.apk \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \

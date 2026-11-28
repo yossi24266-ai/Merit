@@ -83,7 +83,6 @@ import com.metrolist.shared.generated.resources.build_type_release
 import com.metrolist.shared.generated.resources.devmode_already_active
 import com.metrolist.shared.generated.resources.devtools_enabled
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.stands_with_palestine
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -92,6 +91,12 @@ import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.background
+import com.metrolist.shared.generated.resources.merit_about_tagline
+import com.metrolist.shared.generated.resources.merit_made_by
+import com.metrolist.shared.ui.theme.asGlowColor
+import com.metrolist.shared.ui.theme.meritGlowBrush
+import com.metrolist.shared.ui.theme.meritGlowShadow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -210,6 +215,8 @@ fun AboutScreen(
                 onLogoClick = ::handleLogoClick,
             )
 
+            MeritCreatorCard(colorScheme = colorScheme)
+
             CommunitySection(
                 text = text,
                 onOpenLink = openCommunityLink,
@@ -256,13 +263,6 @@ fun AboutScreen(
                         .padding(16.dp),
             )
 
-            Text(
-                text = stringResource(Res.string.stands_with_palestine),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                color = colorScheme.onSurfaceVariant,
-            )
         }
     }
 
@@ -503,5 +503,37 @@ private fun CollaboratorsList(
                 }
             }
         }
+    }
+}
+
+
+/** Merit's own credit, shown above the upstream Metrolist credits. */
+@Composable
+private fun MeritCreatorCard(colorScheme: ColorScheme) {
+    val shape = RoundedCornerShape(28.dp)
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .meritGlowShadow(shape, colorScheme.primary.asGlowColor(), 16.dp)
+                .clip(shape)
+                .background(meritGlowBrush(colorScheme))
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.merit_made_by, MERIT_CREATOR_NAME),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(Res.string.merit_about_tagline),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = 0.85f),
+            textAlign = TextAlign.Center,
+        )
     }
 }

@@ -134,6 +134,9 @@ data class AboutContributor(
     val githubUrl: String? = githubHandle?.let { "https://github.com/$it" }
 }
 
+/** Merit's creator, shown in the About screen's "Made by" card. */
+const val MERIT_CREATOR_NAME = "Yossi"
+
 object AboutContributors {
     val lead: AboutContributor =
         AboutContributor(

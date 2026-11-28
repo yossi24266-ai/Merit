@@ -14,7 +14,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
@@ -63,7 +63,7 @@ class AudioFileExporter(
         destination: Uri,
     ) = withContext(Dispatchers.IO) {
         val workDir = File(context.cacheDir, "merit_export").apply { mkdirs() }
-        val safeId = song.id.replace(Regex("[^A-Za-z0-9_-]"), "_")
+        val safeId = song.id.replace(Regex("[^A-Za-z0-9_-]"), "_") + "_" + System.nanoTime()
         val source = File(workDir, "$safeId.source")
         val pcm = File(workDir, "$safeId.pcm")
         val converted = File(workDir, "$safeId.converted")
@@ -104,7 +104,7 @@ class AudioFileExporter(
 
     private suspend fun downloadAndWait(song: SongItem) {
         downloadManager.download(song)
-        withTimeout(30.minutes) {
+        withTimeoutOrNull(30.minutes) {
             downloadManager.requests.first { requests ->
                 val request = requests.firstOrNull { it.song.id == song.id }
                 request == null ||
@@ -112,7 +112,7 @@ class AudioFileExporter(
                     request.state == DownloadQueueState.FAILED ||
                     request.state == DownloadQueueState.CANCELLED
             }
-        }
+        } ?: throw AudioExportFailedException("The download did not finish in time")
     }
 
     private data class PcmFormat(
@@ -180,7 +180,7 @@ class AudioFileExporter(
                                 val buffer = codec.getOutputBuffer(outIndex)!!
                                 buffer.position(info.offset)
                                 buffer.limit(info.offset + info.size)
-                                out.write(if (floatPcm) floatToPcm16(buffer) else ByteArray(info.size).also(buffer::get))
+                                out.write(if (floatPcm) floatToPcm16(buffer) else ByteArray(info.size).also { buffer.get(it) })
                             }
                             codec.releaseOutputBuffer(outIndex, false)
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
@@ -299,7 +299,7 @@ class AudioFileExporter(
             var framesFed = 0L
             val bytesPerFrame = channels * 2
             BufferedInputStream(pcm.inputStream(), PCM_CHUNK_BYTES * 2).use { input ->
-                val sourceChunk = ByteArray((PCM_CHUNK_BYTES / bytesPerFrame) * sourceChannels * 2)
+                var sourceChunk = ByteArray(0)
                 while (!outputDone) {
                     currentCoroutineContext().ensureActive()
                     if (!inputDone) {
@@ -307,6 +307,9 @@ class AudioFileExporter(
                         if (inIndex >= 0) {
                             val buffer = encoder.getInputBuffer(inIndex)!!
                             buffer.clear()
+                            val frames = (minOf(buffer.capacity(), PCM_CHUNK_BYTES) / bytesPerFrame).coerceAtLeast(1)
+                            val chunkBytes = frames * sourceChannels * 2
+                            if (sourceChunk.size != chunkBytes) sourceChunk = ByteArray(chunkBytes)
                             val read = readFully(input, sourceChunk)
                             if (read <= 0) {
                                 encoder.queueInputBuffer(inIndex, 0, 0, presentationTimeUs(framesFed, format.sampleRate), MediaCodec.BUFFER_FLAG_END_OF_STREAM)

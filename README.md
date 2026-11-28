@@ -2,6 +2,7 @@
   <img src="assets/merit/merit-icon.png" alt="Merit icon" width="200" height="200" />
   <h1>Merit</h1>
   <h3>A glowing violet-and-cyan YouTube Music client for Android</h3>
+  <p>Made by Yossi</p>
 </div>
 
 Merit plays YouTube Music with a look of its own: violet and cyan light, gradient highlights and a
@@ -21,6 +22,7 @@ layout built around your music.
   (Merit, Aurora, Sunset, Ocean, Sakura, Ember, Midnight, Neon, Graphite) or mix your own colors with
   sliders or a hex code, with a live preview. Merit warns you if a mix would be hard to read.
   Prefer wallpaper or album-art colors? Choose Color theme > Dynamic.
+- **Save songs as files.** Save any song as M4A, MP4, WAV or the original file from its menu.
 - **27 equalizer presets**, including Merit signature, Deep bass, Hip-hop, R&B, Party, Lo-fi, Late
   night, Podcasts and voice, Headphones, Phone speaker and Car, plus fully custom profiles.
 - **Everything a music app needs.** Play with or without an account, downloads, synced lyrics with

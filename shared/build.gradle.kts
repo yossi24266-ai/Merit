@@ -620,6 +620,7 @@ val generateBuildConfig =
                 .orElse("")
                 .get()
         inputs.property("appVersion", appVersion)
+        inputs.property("protocolClientVersion", providers.gradleProperty("protocolClientVersion").get())
         inputs.property("sourceRevision", sourceRevision)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
@@ -646,6 +647,7 @@ val generateBuildConfig =
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"
                     const val LYPRIO_HMAC_KEY = "${inputs.properties["lyprioHmacKey"]}"
                     const val APP_VERSION = "${inputs.properties["appVersion"]}"
+                    const val PROTOCOL_CLIENT_VERSION = "${inputs.properties["protocolClientVersion"]}"
                     const val SOURCE_REVISION = "${inputs.properties["sourceRevision"]}"
                     const val BUNDLED_LANGUAGE_TAGS = "${inputs.properties["bundledLanguageTags"]}"
                     const val DEBUG = ${inputs.properties["debug"]}

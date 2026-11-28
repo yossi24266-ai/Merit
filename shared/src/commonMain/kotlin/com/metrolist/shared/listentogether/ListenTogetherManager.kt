@@ -439,7 +439,7 @@ class ListenTogetherManager(
                             ClientCapabilities(
                                 supportsProtobuf = true,
                                 supportsCompression = true,
-                                clientVersion = BuildConfig.APP_VERSION,
+                                clientVersion = BuildConfig.PROTOCOL_CLIENT_VERSION,
                                 features = ProtocolFeatures.supported,
                             ),
                         )
