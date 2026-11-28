@@ -9,7 +9,7 @@
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
     <string name="app_name" translatable="false">Merit</string>
-    <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
+    <string name="account_menu_license" translatable="false">GPL-3.0 · Merit</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
     <string name="home">Home</string>
@@ -503,8 +503,8 @@
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Automatically add similar songs to radio and mix queues when they near the end</string>
     <string name="classic_recommendations">Classic recommendations</string>
-    <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
+    <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order</string>
+    <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
     <string name="skip_silence">Skip silence</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
@@ -762,7 +762,7 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Sponsor developer</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
+    <string name="support_prompt_message">Support the open-source developers whose work Merit is built on. Tap someone to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
@@ -1025,20 +1025,20 @@
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Merit</string>
     <!-- Translators: Label for app icon arctic haze in the Android app. -->
-    <string name="app_icon_arctic_haze">Arctic Haze</string>
+    <string name="app_icon_arctic_haze">Cyan</string>
     <!-- Translators: Label for app icon lavender leap in the Android app. -->
-    <string name="app_icon_lavender_leap">Lavender Leap</string>
+    <string name="app_icon_lavender_leap">Aurora</string>
     <!-- Translators: Label for app icon metromallow in the Android app. -->
-    <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_metromallow">Lilac</string>
     <!-- Translators: Label for app icon pride special in the Android app. -->
-    <string name="app_icon_pride_special">Pride Special</string>
+    <string name="app_icon_pride_special">Pride</string>
     <!-- Translators: Label for app icon static in the Android app. -->
-    <string name="app_icon_static">Static</string>
+    <string name="app_icon_static">Midnight</string>
     <!-- Translators: Label for app icon zenith black in the Android app. -->
-    <string name="app_icon_zenith_black">Zenith Black</string>
+    <string name="app_icon_zenith_black">Onyx</string>
     <!-- Translators: Label for app icon zenith white in the Android app. -->
-    <string name="app_icon_zenith_white">Zenith White</string>
-    <string name="app_icon_gradient">Gradient</string>
+    <string name="app_icon_zenith_white">Pearl</string>
+    <string name="app_icon_gradient">Glow</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
@@ -1706,7 +1706,7 @@
     <string name="no_profiles">No equalizer profiles</string>
     <!-- Translators: Button in the equalizer dialog that opens the profile import options. -->
     <string name="import_profile">Import profile</string>
-    <string name="edit_in_metroeq">Edit in MetroEQ</string>
+    <string name="edit_in_metroeq">Edit in Merit EQ</string>
     <!-- Translators: Button in the equalizer dialog that opens Android's built-in equalizer. -->
     <string name="system_equalizer">System equalizer</string>
     <!-- Translators: Import option that searches the AutoEQ headphone database. AutoEQ is a project name. -->
@@ -5205,7 +5205,7 @@
     <string name="import_error_playlist_tracks_unavailable">Could not load the playlist's tracks from %1$s. Export the playlist and paste the track list.</string>
     <string name="import_error_album_tracks_unavailable">Could not load the album's tracks from %1$s. Export the album and paste the track list.</string>
 <string name="audio_boost">Preamp</string>
-<string name="equalizer_usage_warning">The Metrolist team assumes no responsibility for your use of MetroEQ.</string>
+<string name="equalizer_usage_warning">Merit assumes no responsibility for your use of the equalizer.</string>
 <string name="playlist_cover_updated">Playlist cover updated</string>
 <string name="playlist_cover_removed">Custom cover removed</string>
 <string name="login">Login</string>
@@ -5276,7 +5276,7 @@
 <string name="metroeq_custom_profile">Custom profile</string>
 <string name="metroeq_peak_reduction">Peak protection: %1$s dB</string>
 <string name="metroeq_preset_vocal">Vocals</string>
-<string name="metroeq">MetroEQ</string>
+<string name="metroeq">Merit EQ</string>
 <string name="metroeq_preset_rock">Rock</string>
 <string name="metroeq_save_as">Save as</string>
 <string name="metroeq_preset_bass">Bass boost</string>
@@ -5801,4 +5801,20 @@
     <string name="merit_mix_label">Made for you</string>
     <string name="merit_mix_title">Merit Mix</string>
     <string name="merit_mix_subtitle">A fresh shuffle of everything on your Home</string>
+    <!-- Merit: save a song as a file. -->
+    <string name="merit_save_as_file">Save as file</string>
+    <string name="merit_save_as_file_desc">Save a copy as M4A, MP4, WAV or the original file</string>
+    <string name="merit_save_as_title">Save as</string>
+    <string name="merit_format_m4a">M4A (AAC)</string>
+    <string name="merit_format_m4a_desc">High quality, plays almost everywhere</string>
+    <string name="merit_format_mp4">MP4 (AAC)</string>
+    <string name="merit_format_mp4_desc">Audio-only MP4 for video editors and apps that need MP4</string>
+    <string name="merit_format_wav">WAV</string>
+    <string name="merit_format_wav_desc">Uncompressed, best for editing, large file</string>
+    <string name="merit_format_original">Original</string>
+    <string name="merit_format_original_desc">The exact file Merit downloads (usually Opus), smallest and fastest</string>
+    <string name="merit_save_preparing">Saving %1$s…</string>
+    <string name="merit_save_downloading">Downloading %1$s, then saving…</string>
+    <string name="merit_save_done">Saved %1$s</string>
+    <string name="merit_save_failed">Couldn't save %1$s</string>
 </resources>

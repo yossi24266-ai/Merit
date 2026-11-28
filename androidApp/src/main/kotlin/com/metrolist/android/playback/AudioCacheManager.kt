@@ -462,6 +462,27 @@ class AudioCacheManager(
         }
     }
 
+    /** MIME type of the song's stored download or cache entry, if any. */
+    suspend fun storedMimeType(songId: String): String? = withContext(Dispatchers.IO) { database.dao().cachedAudio(songId)?.mimeType }
+
+    /**
+     * Copies the song's download, or its complete cache entry, to [target] for "Save as file".
+     * Returns the audio's MIME type (empty when unknown), or null when nothing usable is stored.
+     */
+    suspend fun copyStoredAudio(
+        songId: String,
+        target: File,
+    ): String? =
+        withContext(Dispatchers.IO) {
+            storageLock.song(songId) {
+                val entry = database.dao().cachedAudio(songId) ?: return@song null
+                if (!audioAvailable(entry.filePath)) return@song null
+                if (entry.kind == KIND_CACHE && audioSize(entry.filePath) != entry.fileSize) return@song null
+                copyAudioTo(entry.filePath, target)
+                entry.mimeType.orEmpty()
+            }
+        }
+
     suspend fun getCacheSizeBytes(): Long = withContext(Dispatchers.IO) { database.dao().cachedAudioSize(KIND_CACHE) }
 
     suspend fun getDownloadSizeBytes(): Long = withContext(Dispatchers.IO) { database.dao().cachedAudioSize(KIND_DOWNLOAD) }

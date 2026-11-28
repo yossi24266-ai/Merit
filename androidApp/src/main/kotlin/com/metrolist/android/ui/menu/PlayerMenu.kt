@@ -92,6 +92,8 @@ import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
+import com.metrolist.shared.generated.resources.merit_save_as_file
+import com.metrolist.shared.generated.resources.merit_save_as_file_desc
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.settings.MusicVideoQuality
@@ -166,6 +168,7 @@ fun PlayerMenu(
     val coroutineScope = rememberCoroutineScope()
     val database: MusicDatabase = koinInject()
     val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
+    val saveAsFile = rememberSaveAsFile(remember(currentSong) { currentSong?.toSongItem() }, onFinished = onDismiss)
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
@@ -424,6 +427,16 @@ fun PlayerMenu(
                                                     onClick = onShowSongDetails,
                                                 ),
                                             )
+                                            saveAsFile?.let { save ->
+                                                add(
+                                                    PlayerMenuAction(
+                                                        icon = MetrolistIcons.Outlined.Download,
+                                                        title = stringResource(Res.string.merit_save_as_file),
+                                                        description = stringResource(Res.string.merit_save_as_file_desc),
+                                                        onClick = save,
+                                                    ),
+                                                )
+                                            }
                                         },
                                 )
                             }

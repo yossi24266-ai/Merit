@@ -8,6 +8,7 @@ package com.metrolist.android.di
 import coil3.ImageLoader
 import coil3.imageLoader
 import com.metrolist.android.playback.AudioCacheManager
+import com.metrolist.android.playback.AudioFileExporter
 import com.metrolist.android.playback.ExoPlaybackBenchmarkPlayer
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
@@ -65,6 +66,14 @@ val appModule =
                 val storedSong = song ?: get<MusicDatabase>().dao().getSongById(id)?.toSongItem()
                 storedSong?.let { get<AudioCacheManager>().getCachedPlaybackResource(it) }
             }
+        }
+
+        single<AudioFileExporter> {
+            AudioFileExporter(
+                context = androidContext(),
+                audioCacheManager = get(),
+                downloadManager = get(),
+            )
         }
 
         single<SongDownloadManager> {

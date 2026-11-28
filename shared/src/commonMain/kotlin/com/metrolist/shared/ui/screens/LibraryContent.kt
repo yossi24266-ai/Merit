@@ -157,6 +157,9 @@ import sh.calvin.reorderable.DragGestureDetector
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ScrollMoveMode
 import sh.calvin.reorderable.rememberReorderableLazyGridState
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.theme.meritGlowBrush
 
 enum class LibraryFilter {
     TRACKS,
@@ -937,10 +940,10 @@ private fun AutoPlaylistBadge(
     modifier: Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.background(meritGlowBrush(MaterialTheme.colorScheme), RoundedCornerShape(50)),
         shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = Color.Transparent,
+        contentColor = Color.White,
     ) {
         Text(
             label,

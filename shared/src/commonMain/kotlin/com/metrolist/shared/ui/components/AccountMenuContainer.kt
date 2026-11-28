@@ -11,13 +11,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.border
+import androidx.compose.material3.MaterialTheme
+import com.metrolist.shared.ui.theme.asGlowColor
+import com.metrolist.shared.ui.theme.meritGlowBorder
+import com.metrolist.shared.ui.theme.meritGlowShadow
 
 internal class AccountMenuDismissal {
     var visible by mutableStateOf(true)
@@ -49,8 +53,9 @@ internal fun AccountMenuContainer(
     Box(
         modifier
             .popupMotion()
-            .shadow(6.dp, shape)
+            .meritGlowShadow(shape, MaterialTheme.colorScheme.primary.asGlowColor(), 20.dp)
             .background(color, shape)
+            .border(meritGlowBorder(MaterialTheme.colorScheme, 1.dp), shape)
             .semantics { isTraversalGroup = true }
             .pointerInput(Unit) { detectTapGestures {} },
     ) {

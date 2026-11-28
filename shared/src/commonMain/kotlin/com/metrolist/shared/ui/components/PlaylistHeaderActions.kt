@@ -37,6 +37,12 @@ import com.metrolist.shared.generated.resources.remove_from_favorites
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.background
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.theme.asGlowColor
+import com.metrolist.shared.ui.theme.meritGlowBrush
+import com.metrolist.shared.ui.theme.meritGlowShadow
 
 @Composable
 fun PlaylistHeaderActions(
@@ -100,6 +106,7 @@ internal fun HeaderPlaybackButtons(
             listOf(MetrolistIcons.Rounded.Shuffle, MetrolistIcons.Default.PlayArrow)
         }
     val callbacks = if (playFirst) listOf(onPlayAll, onShuffle) else listOf(onShuffle, onPlayAll)
+    val colorScheme = MaterialTheme.colorScheme
     ButtonGroup(
         overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
         modifier = modifier,
@@ -140,11 +147,20 @@ internal fun HeaderPlaybackButtons(
                             content = content,
                         )
                     } else {
+                        // Merit: filled header buttons use the glowing violet-to-cyan gradient.
                         Button(
                             onClick = callbacks[index],
                             enabled = enabled,
                             interactionSource = interactionSource,
-                            modifier = buttonModifier,
+                            modifier =
+                                if (enabled) {
+                                    buttonModifier
+                                        .meritGlowShadow(shapes.shape, colorScheme.primary.asGlowColor(), 10.dp)
+                                        .background(meritGlowBrush(colorScheme), shapes.shape)
+                                } else {
+                                    buttonModifier
+                                },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color.White),
                             shapes = buttonShapes,
                             contentPadding = PaddingValues(horizontal = 12.dp),
                             content = content,

@@ -94,6 +94,9 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Popup as PlatformPopup
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.metrolist.shared.ui.theme.meritGlowBrush
 
 @Composable
 fun AccountMenu(
@@ -491,6 +494,9 @@ private fun AccountMenuHero(
                 .then(focusModifier(heroShape))
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
+                .background(
+                    Brush.linearGradient(listOf(colorScheme.primary.copy(alpha = 0.28f), colorScheme.secondary.copy(alpha = 0.16f))),
+                )
                 .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -513,7 +519,7 @@ private fun AccountMenuHero(
                     },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.fillMaxSize().clip(avatarShape).background(colorScheme.primary))
+            Box(Modifier.fillMaxSize().clip(avatarShape).background(meritGlowBrush(colorScheme)))
             if (isSignedIn && !accountImageUrl.isNullOrBlank()) {
                 AsyncImage(
                     url = accountImageUrl,
@@ -524,7 +530,7 @@ private fun AccountMenuHero(
                 Icon(
                     MetrolistIcons.Outlined.AccountCircle,
                     contentDescription = null,
-                    tint = colorScheme.onPrimary,
+                    tint = Color.White,
                     modifier = Modifier.size(32.dp),
                 )
             }

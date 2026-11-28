@@ -25,6 +25,8 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.disliked_song
+import com.metrolist.shared.generated.resources.merit_save_as_file
+import com.metrolist.shared.generated.resources.merit_save_as_file_desc
 import com.metrolist.shared.generated.resources.refetch
 import com.metrolist.shared.generated.resources.refetch_desc
 import com.metrolist.shared.generated.resources.removed_dislike
@@ -95,6 +97,7 @@ fun SongMenu(
     val playerConnection: PlayerConnection = koinInject()
     val downloadAction = rememberMediaDownloadAction(song, onDismiss, onDownload)
     val speedDialToggle = rememberSpeedDialToggle(song)
+    val saveAsFile = rememberSaveAsFile(song, onFinished = onDismiss)
     val addToPlaylist = LocalPlaylistAdder.current
     val listenTogetherManager = LocalListenTogetherManager.current
     val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
@@ -169,7 +172,7 @@ fun SongMenu(
             onAltShare =
                 onAltShare ?: {
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Metrolist", ShareUrls.song(song.id)))
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Merit", ShareUrls.song(song.id)))
                     Unit
                 },
             onSuggestToHost = {
@@ -203,6 +206,13 @@ fun SongMenu(
             trailingPrimaryActions = trailingPrimaryActions,
             additionalActions =
                 listOfNotNull(
+                    saveAsFile?.let {
+                        PlayerMenuAction(
+                            MetrolistIcons.Outlined.Download,
+                            stringResource(Res.string.merit_save_as_file),
+                            stringResource(Res.string.merit_save_as_file_desc),
+                        ) { it() }
+                    },
                     onRefetch?.let {
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Refresh,
