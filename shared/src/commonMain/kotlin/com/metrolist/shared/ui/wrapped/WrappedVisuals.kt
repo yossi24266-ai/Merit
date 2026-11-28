@@ -140,58 +140,26 @@ internal data class WrappedPalette(
 @Composable
 internal fun wrappedPalette(chapter: WrappedChapter): WrappedPalette {
     val c = MaterialTheme.colorScheme
-    val pureBlack = c.surface == Color.Black && c.surfaceContainer == Color.Black
-    val darkTheme = c.surface.luminance() < 0.5f
-    val light: Color
-    val deep: Color
-    val container: Color
-    val onContainer: Color
-    val accent: Color
-    val inverted: Boolean
-    // Posters alternate light and dark and rotate through the three accent hues.
-    when (chapter) {
-        WrappedChapter.COVER, WrappedChapter.SUMMARY, WrappedChapter.ARTISTS -> {
-            light = c.primaryFixed
-            deep = c.onPrimaryFixed
-            container = c.primaryContainer
-            onContainer = c.onPrimaryContainer
-            accent = c.tertiaryFixedDim
-            inverted = chapter == WrappedChapter.ARTISTS
+    // Merit Recap: every chapter is a dark night-sky poster lit by one of the theme's three colours,
+    // using the bright fixed tones so posters stay vivid in light and dark themes alike.
+    val night = Color(0xFF0B0A1A)
+    val (light, accent) =
+        when (chapter) {
+            WrappedChapter.COVER, WrappedChapter.SUMMARY, WrappedChapter.ARTISTS -> c.primaryFixedDim to c.secondaryFixedDim
+            WrappedChapter.TIME, WrappedChapter.MIX -> c.secondaryFixedDim to c.primaryFixedDim
+            WrappedChapter.TRACKS, WrappedChapter.ALBUMS -> c.tertiaryFixedDim to c.primaryFixedDim
         }
-
-        WrappedChapter.TIME, WrappedChapter.MIX -> {
-            light = c.tertiaryFixed
-            deep = c.onTertiaryFixed
-            container = c.tertiaryContainer
-            onContainer = c.onTertiaryContainer
-            accent = c.primaryFixedDim
-            inverted = chapter == WrappedChapter.TIME
-        }
-
-        WrappedChapter.TRACKS, WrappedChapter.ALBUMS -> {
-            light = c.secondaryFixed
-            deep = c.onSecondaryFixed
-            container = c.secondaryContainer
-            onContainer = c.onSecondaryContainer
-            accent = if (chapter == WrappedChapter.TRACKS) c.primaryFixedDim else c.tertiaryFixedDim
-            inverted = chapter == WrappedChapter.ALBUMS
-        }
-    }
-    return when {
-        pureBlack || inverted -> {
-            val background = if (pureBlack) Color.Black else deep
-            WrappedPalette(background, light, accent, accent, deep, light, deep, accent, accent)
-        }
-
-        // In dark theme the light posters move to the theme's dark containers instead of glowing pastel grounds.
-        darkTheme -> {
-            WrappedPalette(container, onContainer, accent, accent, deep, onContainer, container, deep, accent)
-        }
-
-        else -> {
-            WrappedPalette(light, deep, deep, deep, accent, deep, light, deep, accent)
-        }
-    }
+    return WrappedPalette(
+        background = lerp(night, light, 0.18f),
+        ink = Color.White,
+        fill = accent,
+        sticker = accent,
+        onSticker = night,
+        pill = light,
+        onPill = night,
+        vinyl = night,
+        glow = light,
+    )
 }
 
 /** Poster colors for the shared summary image: a lit background, a dark hero card and one color per ranking. */

@@ -412,6 +412,8 @@ import com.metrolist.shared.generated.resources.merit_greeting_afternoon
 import com.metrolist.shared.generated.resources.merit_greeting_evening
 import com.metrolist.shared.generated.resources.merit_greeting_morning
 import com.metrolist.shared.generated.resources.merit_greeting_night
+import com.metrolist.android.ui.theme.MeritBackgroundPhotos
+import com.metrolist.shared.ui.theme.MeritBackgroundImage
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
@@ -440,6 +442,11 @@ fun MetrolistApp(
     // Merit: the Merit and Custom colour themes override wallpaper and artwork colours.
     val customThemeColors = Settings.shared.activeCustomThemeColors()
     val songArtworkColorsEnabled = Settings.shared.songArtworkThemingActive
+    // Merit: load the photo chosen for the app background.
+    val meritBackgroundPhoto = Settings.shared.meritBackgroundPhoto
+    LaunchedEffect(meritBackgroundPhoto) {
+        MeritBackgroundImage.bitmap = MeritBackgroundPhotos.load(meritBackgroundPhoto)
+    }
 
     Settings.shared.systemInDarkTheme = isSystemInDarkTheme()
     val darkTheme = Settings.shared.getCurrentThemeIsDark()
@@ -1049,6 +1056,7 @@ fun MetrolistApp(
                                     null
                                 },
                             onNavigateToStatistics = { navigator.navigate(Screen.Statistics) },
+                            onNavigateToRecap = { navigator.navigate(Screen.Wrapped) },
                             onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
                             onNavigateToSettings = { navigator.navigate(Screen.Settings) },
                             onLogout = {

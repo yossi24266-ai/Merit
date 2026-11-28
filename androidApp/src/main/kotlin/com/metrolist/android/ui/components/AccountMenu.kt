@@ -12,6 +12,7 @@ import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.ui.components.AccountPopupDialog
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.components.MeritRecapMenuCard
 
 @Composable
 fun AccountMenu(
@@ -24,6 +25,7 @@ fun AccountMenu(
     onNavigateToIntegrations: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onLogout: () -> Unit,
+    onNavigateToRecap: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val authManager = remember(context) { AuthManager() }
@@ -56,5 +58,11 @@ fun AccountMenu(
         },
         initialFocusRequester = initialFocusRequester,
         focusModifier = { shape -> Modifier.tvFocusHighlight(shape) },
+        afterMenuContent =
+            if (onNavigateToRecap != null) {
+                { dismissThen -> MeritRecapMenuCard(onClick = { dismissThen(onNavigateToRecap) }) }
+            } else {
+                null
+            },
     )
 }

@@ -401,6 +401,11 @@ class Settings(
 
     // Merit: with the Card artwork style, show the artwork as a spinning record instead.
     var playerVinylArtwork by preference(false)
+
+    // Merit: background behind Home, Library, Search and Settings.
+    var meritBackground by preference(MeritBackgroundStyle.GLOW)
+    var meritBackgroundPhoto by preference("")
+    var meritBackgroundDim by preference(0.45f)
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
     var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)

@@ -121,6 +121,13 @@ import org.koin.compose.viewmodel.koinViewModel
 import java.io.File
 import java.util.Locale
 import com.metrolist.shared.settings.Settings as SharedPreferences
+import com.metrolist.android.ui.theme.MeritBackgroundPhotos
+import com.metrolist.shared.settings.MeritBackgroundStyle
+import com.metrolist.shared.generated.resources.merit_background_failed
+import com.metrolist.shared.generated.resources.merit_background_choose
+import com.metrolist.shared.generated.resources.merit_background_change_description
+import com.metrolist.shared.generated.resources.merit_background_choose_description
+import com.metrolist.shared.generated.resources.merit_background_remove
 
 @Composable
 fun SettingsScreen(
@@ -220,6 +227,46 @@ fun SettingsScreen(
                         }
                 }
         }
+    // Merit: pick a photo for the app background.
+    val backgroundPhotoPicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                runCatching { MeritBackgroundPhotos.import(context, uri) }
+                    .onSuccess { path ->
+                        SharedPreferences.shared.meritBackgroundPhoto = path
+                        SharedPreferences.shared.meritBackground = MeritBackgroundStyle.PHOTO
+                    }.onFailure {
+                        Toast.makeText(context, getString(Res.string.merit_background_failed), Toast.LENGTH_SHORT).show()
+                    }
+            }
+        }
+    val hasBackgroundPhoto = SharedPreferences.shared.meritBackgroundPhoto.isNotBlank()
+    val backgroundPhotoActions =
+        listOfNotNull(
+            SettingsHostAction(
+                id = "choosePhoto",
+                title = stringResource(Res.string.merit_background_choose),
+                description =
+                    stringResource(
+                        if (hasBackgroundPhoto) {
+                            Res.string.merit_background_change_description
+                        } else {
+                            Res.string.merit_background_choose_description
+                        },
+                    ),
+                onClick = { backgroundPhotoPicker.launch("image/*") },
+            ),
+            SettingsHostAction(
+                id = "removePhoto",
+                title = stringResource(Res.string.merit_background_remove),
+                onClick = {
+                    SharedPreferences.shared.meritBackgroundPhoto = ""
+                    SharedPreferences.shared.meritBackground = MeritBackgroundStyle.GLOW
+                    scope.launch { MeritBackgroundPhotos.remove(context) }
+                },
+            ).takeIf { hasBackgroundPhoto },
+        )
     val fontPrimaryActions =
         listOf(
             SettingsHostAction(
@@ -490,6 +537,7 @@ fun SettingsScreen(
                         }
                     },
                     fontPrimaryActions = fontPrimaryActions,
+                    backgroundPhotoActions = backgroundPhotoActions,
                     fontDownloadActions = fontDownloadActions,
                     onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
                     onOpenPage = { page ->

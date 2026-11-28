@@ -47,6 +47,15 @@ import kotlin.math.roundToInt
 import com.metrolist.shared.generated.resources.merit_look_card
 import com.metrolist.shared.generated.resources.merit_look_spotlight
 import com.metrolist.shared.generated.resources.merit_look_vinyl
+import com.metrolist.shared.settings.MeritBackgroundStyle
+import com.metrolist.shared.generated.resources.merit_background
+import com.metrolist.shared.generated.resources.merit_background_description
+import com.metrolist.shared.generated.resources.merit_background_glow
+import com.metrolist.shared.generated.resources.merit_background_aurora
+import com.metrolist.shared.generated.resources.merit_background_stars
+import com.metrolist.shared.generated.resources.merit_background_waves
+import com.metrolist.shared.generated.resources.merit_background_photo
+import com.metrolist.shared.generated.resources.merit_background_dim
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
@@ -149,6 +158,49 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         },
                     )
                 }
+            }
+            // Merit: app background, including live backgrounds and the user's own photo.
+            val backgroundChoices =
+                buildList {
+                    add(SettingsChoice(MeritBackgroundStyle.GLOW.name, stringResource(Res.string.merit_background_glow)))
+                    add(SettingsChoice(MeritBackgroundStyle.AURORA_FLOW.name, stringResource(Res.string.merit_background_aurora)))
+                    add(SettingsChoice(MeritBackgroundStyle.STARFIELD.name, stringResource(Res.string.merit_background_stars)))
+                    add(SettingsChoice(MeritBackgroundStyle.WAVES.name, stringResource(Res.string.merit_background_waves)))
+                    if (host.backgroundPhotoActions.isNotEmpty()) {
+                        add(SettingsChoice(MeritBackgroundStyle.PHOTO.name, stringResource(Res.string.merit_background_photo)))
+                    }
+                }
+            val selectedBackground =
+                settings.meritBackground.takeIf { style -> backgroundChoices.any { it.id == style.name } } ?: MeritBackgroundStyle.GLOW
+            choice(
+                id = "meritBackground",
+                title = stringResource(Res.string.merit_background),
+                description = stringResource(Res.string.merit_background_description),
+                valueLabel = backgroundChoices.first { it.id == selectedBackground.name }.label,
+                choices = backgroundChoices,
+                selectedChoiceId = selectedBackground.name,
+            ) { id ->
+                settings.meritBackground = MeritBackgroundStyle.valueOf(id)
+            }
+            if (selectedBackground == MeritBackgroundStyle.PHOTO) {
+                host.backgroundPhotoActions.forEach { item ->
+                    action(
+                        item.id,
+                        item.title,
+                        item.description,
+                        confirmationMessage = item.confirmationMessage,
+                        enabled = item.enabled,
+                        onClick = item.onClick,
+                    )
+                }
+                slider(
+                    id = "meritBackgroundDim",
+                    title = stringResource(Res.string.merit_background_dim),
+                    value = settings.meritBackgroundDim,
+                    range = 0f..0.85f,
+                    steps = 16,
+                    valueFormatter = { "${(it * 100).roundToInt()}%" },
+                ) { settings.meritBackgroundDim = it }
             }
             val dynamicColorTheme = selectedColorTheme == ColorThemeSource.DYNAMIC
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()

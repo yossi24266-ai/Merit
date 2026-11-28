@@ -83,6 +83,15 @@ enum class ThemePaletteStyle {
 }
 
 // Merit: where the app's colours come from. Stored by ordinal, so only append new entries.
+/** Merit app background: the default glow, an animated live background, or the user's own photo. */
+enum class MeritBackgroundStyle {
+    GLOW,
+    AURORA_FLOW,
+    STARFIELD,
+    WAVES,
+    PHOTO,
+}
+
 enum class ColorThemeSource {
     // The built-in violet, cyan and white Merit palette.
     MERIT,

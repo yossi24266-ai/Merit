@@ -17,6 +17,28 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.metrolist.shared.settings.MeritBackgroundStyle
+import com.metrolist.shared.settings.Settings
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.random.Random
 
 // Merit's "glow and gradients" look: soft colour light behind screens, glowing outlines and coloured shadows.
 
@@ -25,30 +47,187 @@ import androidx.compose.ui.unit.dp
  * accent-coloured glow from the top end corner, both fading out before the middle of the screen.
  * The glow is fixed to the container, so scrolling content moves over it.
  */
-fun Modifier.meritAurora(colorScheme: ColorScheme): Modifier {
-    val dark = colorScheme.surface.luminance() < 0.5f
-    val strength = if (dark) 0.30f else 0.16f
-    val primary = colorScheme.primary.copy(alpha = strength)
-    val secondary = colorScheme.secondary.copy(alpha = strength * 0.8f)
-    return drawBehind {
-        val width = size.width
-        val height = size.height
-        if (width <= 0f || height <= 0f) return@drawBehind
-        val radius = maxOf(width, height * 0.5f)
+fun Modifier.meritAurora(colorScheme: ColorScheme): Modifier =
+    composed {
+        val style = Settings.shared.meritBackground
+        val photo = if (style == MeritBackgroundStyle.PHOTO) MeritBackgroundImage.bitmap else null
+        val dim = Settings.shared.meritBackgroundDim.coerceIn(0f, 0.9f)
+        val live =
+            (style == MeritBackgroundStyle.AURORA_FLOW || style == MeritBackgroundStyle.STARFIELD || style == MeritBackgroundStyle.WAVES) &&
+                !rememberReducedMotion()
+        val clock =
+            if (live) {
+                rememberInfiniteTransition(label = "meritLiveBackground").animateFloat(
+                    initialValue = 0f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(tween(LIVE_BACKGROUND_CYCLE_MS, easing = LinearEasing), RepeatMode.Restart),
+                    label = "meritLiveBackgroundClock",
+                )
+            } else {
+                remember { mutableFloatStateOf(0f) }
+            }
+        val stars = remember { meritStars() }
+        drawBehind {
+            if (size.width <= 0f || size.height <= 0f) return@drawBehind
+            val t = clock.value
+            when {
+                photo != null -> {
+                    drawMeritPhoto(photo, dim)
+                    drawMeritGlow(colorScheme, strengthScale = 0.6f)
+                }
+
+                style == MeritBackgroundStyle.AURORA_FLOW -> drawMeritAuroraFlow(colorScheme, t)
+
+                style == MeritBackgroundStyle.STARFIELD -> {
+                    drawMeritGlow(colorScheme, strengthScale = 0.8f)
+                    drawMeritStars(stars, t)
+                }
+
+                style == MeritBackgroundStyle.WAVES -> drawMeritWaves(colorScheme, t)
+
+                else -> drawMeritGlow(colorScheme)
+            }
+        }
+    }
+
+private const val LIVE_BACKGROUND_CYCLE_MS = 24_000
+
+private fun ColorScheme.auroraStrength(): Float = if (surface.luminance() < 0.5f) 0.30f else 0.16f
+
+/** The default Merit glow: primary light from the top start corner and accent light from the top end. */
+private fun DrawScope.drawMeritGlow(
+    colorScheme: ColorScheme,
+    strengthScale: Float = 1f,
+) {
+    val strength = colorScheme.auroraStrength() * strengthScale
+    val radius = maxOf(size.width, size.height * 0.5f)
+    drawRect(
+        brush =
+            Brush.radialGradient(
+                colors = listOf(colorScheme.primary.copy(alpha = strength), Color.Transparent),
+                center = Offset(size.width * 0.1f, 0f),
+                radius = radius,
+            ),
+    )
+    drawRect(
+        brush =
+            Brush.radialGradient(
+                colors = listOf(colorScheme.secondary.copy(alpha = strength * 0.8f), Color.Transparent),
+                center = Offset(size.width * 0.95f, size.height * 0.06f),
+                radius = radius * 0.75f,
+            ),
+    )
+}
+
+/** The user's photo, cropped to fill, dimmed so text stays readable. */
+private fun DrawScope.drawMeritPhoto(
+    photo: ImageBitmap,
+    dim: Float,
+) {
+    val scale = maxOf(size.width / photo.width, size.height / photo.height)
+    val srcWidth = (size.width / scale).roundToInt().coerceIn(1, photo.width)
+    val srcHeight = (size.height / scale).roundToInt().coerceIn(1, photo.height)
+    drawImage(
+        image = photo,
+        srcOffset = IntOffset((photo.width - srcWidth) / 2, (photo.height - srcHeight) / 2),
+        srcSize = IntSize(srcWidth, srcHeight),
+        dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+    )
+    drawRect(Color.Black.copy(alpha = dim))
+}
+
+/** Live: three glows drifting slowly around the screen. */
+private fun DrawScope.drawMeritAuroraFlow(
+    colorScheme: ColorScheme,
+    t: Float,
+) {
+    val strength = colorScheme.auroraStrength() * 1.3f
+    val angle = t * 2f * PI.toFloat()
+    val radius = maxOf(size.width, size.height * 0.45f)
+    val blobs =
+        listOf(
+            Triple(colorScheme.primary, Offset(0.25f + 0.2f * sin(angle), 0.12f + 0.1f * cos(angle)), 1f),
+            Triple(colorScheme.secondary, Offset(0.8f + 0.15f * cos(angle * 2f), 0.3f + 0.12f * sin(angle)), 0.8f),
+            Triple(colorScheme.tertiary, Offset(0.4f + 0.25f * sin(angle + 2f), 0.7f + 0.1f * cos(angle * 2f)), 0.7f),
+        )
+    blobs.forEach { (color, center, scale) ->
         drawRect(
             brush =
                 Brush.radialGradient(
-                    colors = listOf(primary, Color.Transparent),
-                    center = Offset(width * 0.1f, 0f),
-                    radius = radius,
+                    colors = listOf(color.copy(alpha = strength), Color.Transparent),
+                    center = Offset(size.width * center.x, size.height * center.y),
+                    radius = radius * scale,
                 ),
         )
-        drawRect(
+    }
+}
+
+internal class MeritStar(
+    val x: Float,
+    val y: Float,
+    val radius: Float,
+    val phase: Float,
+    val speed: Int,
+)
+
+private fun meritStars(): List<MeritStar> {
+    val random = Random(7)
+    return List(90) {
+        MeritStar(
+            x = random.nextFloat(),
+            y = random.nextFloat(),
+            radius = 0.6f + random.nextFloat() * 1.6f,
+            phase = random.nextFloat(),
+            speed = 1 + random.nextInt(3),
+        )
+    }
+}
+
+/** Live: twinkling stars that drift slowly upwards. */
+private fun DrawScope.drawMeritStars(
+    stars: List<MeritStar>,
+    t: Float,
+) {
+    val density = size.minDimension / 400f
+    stars.forEach { star ->
+        val twinkle = 0.25f + 0.75f * abs(sin((t * star.speed * 6f + star.phase) * PI.toFloat()))
+        val y = ((star.y - t * 0.15f * star.speed) % 1f + 1f) % 1f
+        drawCircle(
+            color = Color.White.copy(alpha = 0.85f * twinkle),
+            radius = star.radius * density,
+            center = Offset(star.x * size.width, y * size.height),
+        )
+    }
+}
+
+/** Live: soft gradient waves rolling across the bottom and top of the screen. */
+private fun DrawScope.drawMeritWaves(
+    colorScheme: ColorScheme,
+    t: Float,
+) {
+    drawMeritGlow(colorScheme, strengthScale = 0.6f)
+    val strength = colorScheme.auroraStrength()
+    val shift = t * 2f * PI.toFloat()
+    listOf(0.78f to 0f, 0.84f to 2f, 0.9f to 4f).forEachIndexed { index, (base, offset) ->
+        val path = Path()
+        val amplitude = size.height * (0.025f + index * 0.01f)
+        path.moveTo(0f, size.height)
+        val steps = 48
+        for (step in 0..steps) {
+            val x = size.width * step / steps
+            val y = size.height * base + amplitude * sin(step / steps.toFloat() * 2f * PI.toFloat() * (1 + index) + shift * (1 + index * 0.5f) + offset)
+            path.lineTo(x, y)
+        }
+        path.lineTo(size.width, size.height)
+        path.close()
+        drawPath(
+            path = path,
             brush =
-                Brush.radialGradient(
-                    colors = listOf(secondary, Color.Transparent),
-                    center = Offset(width * 0.95f, height * 0.06f),
-                    radius = radius * 0.75f,
+                Brush.horizontalGradient(
+                    listOf(
+                        colorScheme.primary.copy(alpha = strength * 0.9f),
+                        colorScheme.secondary.copy(alpha = strength * 0.9f),
+                    ),
                 ),
         )
     }
