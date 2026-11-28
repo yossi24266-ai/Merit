@@ -11,7 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.metrolist.android.R
 import com.metrolist.android.utils.AppFontManager
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.shared.settings.FontOption
@@ -26,7 +29,10 @@ fun getAppTypography(): Typography {
     val appFont = Settings.shared.appFont
     val customFontFile = Settings.shared.androidCustomFontFile
     val activeFontId = Settings.shared.androidActiveFontId
-    val font by produceState<FontFamily>(FontFamily.Default, appFont, customFontFile, activeFontId) {
+    // Start with Merit's bundled font when it is the one that will be used, so text doesn't reflow at launch.
+    val initialFont =
+        if (activeFontId.isEmpty() && customFontFile.isBlank() && appFont != FontOption.GOOGLE_SANS) MeritFontFamily else FontFamily.Default
+    val font by produceState(initialFont, appFont, customFontFile, activeFontId) {
         value = withContext(Dispatchers.IO) { resolveFontFamily(context, appFont, customFontFile, activeFontId) }
     }
     val typography = MetrolistTypography()
@@ -50,6 +56,15 @@ fun getAppTypography(): Typography {
         labelSmall = typography.labelSmall.copy(fontFamily = font),
     )
 }
+
+// Merit's default typeface: DM Sans (SIL Open Font License), bundled as static weights.
+private val MeritFontFamily =
+    FontFamily(
+        Font(R.font.merit_sans_regular, FontWeight.Normal),
+        Font(R.font.merit_sans_medium, FontWeight.Medium),
+        Font(R.font.merit_sans_semibold, FontWeight.SemiBold),
+        Font(R.font.merit_sans_bold, FontWeight.Bold),
+    )
 
 private fun resolveFontFamily(
     context: Context,
@@ -84,5 +99,6 @@ private fun resolveFontFamily(
         if (customFont != FontFamily.Default) return customFont
     }
 
-    return FontFamily.Default
+    // No font was ever chosen: use Merit's typeface. Picking "System" in Fonts still gives the system font.
+    return MeritFontFamily
 }

@@ -405,7 +405,7 @@ class Settings(
     val isPlayerCastButtonVisible: Boolean
         get() = castEnabled && showPlayerCastButton
     var playerBackgroundStyle by preference(PlayerBackgroundStyle.ANIMATED_GRADIENT)
-    var sliderStyle by preference(SliderStyle.DEFAULT)
+    var sliderStyle by preference(SliderStyle.WAVY)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
     var playbackSpeed by preference(PlaybackSpeedKey, 1f)
     var playbackPitch by preference(PlaybackPitchKey, 1f)
