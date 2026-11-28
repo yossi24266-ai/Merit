@@ -2261,7 +2261,7 @@
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <string name="settings_storage_summary">%1$s użyte • %2$s wolne</string>
     <string name="live">Na żywo</string>
-    <string name="equalizer_usage_warning">Zespół Metrolist nie ponosi odpowiedzialności za używanie MetroEQ.</string>
+    <string name="equalizer_usage_warning">Zespół Metrolist nie ponosi odpowiedzialności za używanie Merit EQ.</string>
     <string name="playlist_cover_updated">Zaktualizowano okładkę playlisty</string>
     <string name="playlist_cover_removed">Usunięto niestandardową okładkę</string>
     <string name="login">Login</string>
@@ -2329,7 +2329,7 @@
     <string name="metroeq_custom_profile">Własny profil</string>
     <string name="metroeq_peak_reduction">Ochrona szczytowa: %1$s dB</string>
     <string name="metroeq_preset_vocal">Wokal</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq">Merit EQ</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="metroeq_save_as">Zapisz jako</string>
     <string name="metroeq_preset_bass">Podbicie basu</string>
@@ -2504,7 +2504,7 @@
     <string name="lyrics_active_by_real_timing_description">Podświetla każdy wers tylko w czasie jego trwania, nawet gdy linie tekstu na siebie nachodzą</string>
     <string name="lyrics_progressive_blur">Stopniowe rozmywanie tekstu</string>
     <string name="lyrics_progressive_blur_description">Stopniowo rozmywa wersy w stronę krawędzi, zachowując czytelność aktywnej linii</string>
-    <string name="edit_in_metroeq">Edytuj w MetroEQ</string>
+    <string name="edit_in_metroeq">Edytuj w Merit EQ</string>
     <string name="updates_share_app">Udostępnij aplikację</string>
     <string name="updates_share_apk">Udostępnij plik APK aplikacji</string>
     <string name="updates_share_apk_error">Nie udało się przygotować pliku APK do udostępnienia.</string>

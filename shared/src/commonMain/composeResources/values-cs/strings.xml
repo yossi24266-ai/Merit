@@ -2355,7 +2355,7 @@
     <string name="player_type_expressive">Expresivní</string>
     <string name="player_type_classic">Klasický</string>
     <string name="slider_standard">Standardní</string>
-    <string name="edit_in_metroeq">Upravit v MetroEQ</string>
+    <string name="edit_in_metroeq">Upravit v Merit EQ</string>
     <string name="updates_share_app">Sdílet aplikaci</string>
     <string name="updates_share_apk">Sdílet soubor APK aplikace</string>
     <string name="updates_share_apk_error">Nepodařilo se připravit soubor APK aplikace pro sdílení.</string>
@@ -2487,7 +2487,7 @@
     <string name="metroeq_profile_name">Název profilu</string>
     <string name="metroeq_custom_profile">Vlastní profil</string>
     <string name="metroeq_preset_vocal">Zpěv</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq">Merit EQ</string>
     <string name="metroeq_preset_rock">Rock</string>
     <string name="metroeq_save_as">Uložit jako</string>
     <string name="metroeq_preset_bass">Zvýraznění basů</string>
@@ -2668,7 +2668,7 @@
     <string name="settings_cast_title">Odesílání</string>
     <string name="about_play_favorite_song">Chcete přehrát jejich oblíbenou skladbu?</string>
     <string name="audio_boost">Předzesilovač</string>
-    <string name="equalizer_usage_warning">Tým Metrolist nenese žádnou odpovědnost za vaše používání MetroEQ.</string>
+    <string name="equalizer_usage_warning">Tým Metrolist nenese žádnou odpovědnost za vaše používání Merit EQ.</string>
     <string name="together">Společné</string>
     <string name="equalizer_create_custom">Vytvořit vlastní ekvalizér</string>
     <string name="credits">Poděkování</string>

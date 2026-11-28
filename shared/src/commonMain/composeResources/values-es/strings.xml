@@ -2286,7 +2286,7 @@
     <string name="player_type_expressive">Expresivo</string>
     <string name="player_type_classic">Clásico</string>
     <string name="slider_standard">Estándar</string>
-    <string name="edit_in_metroeq">Editar en MetroEQ</string>
+    <string name="edit_in_metroeq">Editar en Merit EQ</string>
     <string name="updates_share_app">Compartir aplicación</string>
     <string name="updates_share_apk">Compartir APK de la aplicación</string>
     <string name="updates_share_apk_error">No se pudo preparar el APK de la aplicación para compartir.</string>
@@ -2303,7 +2303,7 @@
     <string name="lyrics_color_follow_theme">Seguir tema</string>
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
-    <string name="metroeq">MetroEQ</string>
+    <string name="metroeq">Merit EQ</string>
     <plurals name="n_hidden_song">
         <item quantity="one">%1$d oculto</item>
         <item quantity="many">%1$d ocultos</item>
@@ -2335,7 +2335,7 @@
     <string name="playback_event_log_raw_description">Diagnóstico de reproducción en tiempo real. Copia o exporta este registro sin procesar cuando se interrumpa la reproducción.</string>
     <string name="playback_event_log_raw_empty">Aún no se han registrado eventos de reproducción. Reproduce una pista para capturar datos de diagnóstico.</string>
     <string name="audio_boost">Preamplificador</string>
-    <string name="equalizer_usage_warning">El equipo de Metrolist no asume ninguna responsabilidad por el uso que hagas de MetroEQ.</string>
+    <string name="equalizer_usage_warning">El equipo de Metrolist no asume ninguna responsabilidad por el uso que hagas de Merit EQ.</string>
     <string name="playlist_cover_updated">Se ha actualizado la portada de la lista de reproducción</string>
     <string name="playlist_cover_removed">Se ha eliminado la portada personalizada</string>
     <string name="login">Iniciar sesión</string>
