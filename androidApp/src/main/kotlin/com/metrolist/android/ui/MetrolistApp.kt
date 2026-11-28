@@ -400,6 +400,19 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import coil3.compose.AsyncImage as CoilAsyncImage
 import com.metrolist.android.ui.screens.settings.IntegrationsScreen as SettingsIntegrationsScreen
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import java.util.Calendar
+import org.jetbrains.compose.resources.painterResource
+import com.metrolist.shared.generated.resources.logo
+import com.metrolist.shared.generated.resources.merit_greeting_afternoon
+import com.metrolist.shared.generated.resources.merit_greeting_evening
+import com.metrolist.shared.generated.resources.merit_greeting_morning
+import com.metrolist.shared.generated.resources.merit_greeting_night
 
 private const val NAVIGATION_ROUTE_METADATA_KEY = "metrolist:route"
 
@@ -1536,6 +1549,7 @@ fun MetrolistApp(
                                                                 }
                                                             },
                                                         showWarning = hasPendingUpdate && navigationState.topLevelRoute == Screen.Home,
+                                                        greeting = navigationState.topLevelRoute == Screen.Home,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
@@ -1643,12 +1657,8 @@ fun MetrolistApp(
                                                         scrollBehavior = topAppBarScrollBehavior,
                                                         colors =
                                                             TopAppBarDefaults.topAppBarColors(
-                                                                containerColor =
-                                                                    if (pureBlack) {
-                                                                        Color.Black
-                                                                    } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
-                                                                    },
+                                                                // Merit: see-through until content scrolls under it, so the aurora glow shows.
+                                                                containerColor = Color.Transparent,
                                                                 scrolledContainerColor =
                                                                     if (pureBlack) {
                                                                         Color.Black
@@ -2228,12 +2238,17 @@ private fun TopBarProfileAvatar(
 private fun AppTitleWithUpdateWarning(
     title: String,
     showWarning: Boolean,
+    greeting: Boolean = false,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-        )
+        if (greeting) {
+            MeritGreetingTitle()
+        } else {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLargeEmphasized,
+            )
+        }
         if (showWarning) {
             Text(
                 text = stringResource(Res.string.updates_pending_parenthetical),
@@ -2243,6 +2258,45 @@ private fun AppTitleWithUpdateWarning(
                 fontWeight = FontWeight.Bold,
             )
         }
+    }
+}
+
+/** Merit's Home header: the M badge and a time-of-day greeting in the violet-to-cyan gradient. */
+@Composable
+private fun MeritGreetingTitle() {
+    val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
+    val greeting =
+        when (hour) {
+            in 5..11 -> Res.string.merit_greeting_morning
+            in 12..16 -> Res.string.merit_greeting_afternoon
+            in 17..21 -> Res.string.merit_greeting_evening
+            else -> Res.string.merit_greeting_night
+        }
+    val colors = MaterialTheme.colorScheme
+    val gradient = Brush.linearGradient(listOf(colors.primary, colors.secondary))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier =
+                Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(gradient),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.logo),
+                contentDescription = null,
+                tint = colors.onPrimary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = stringResource(greeting),
+            style = MaterialTheme.typography.headlineSmall.merge(TextStyle(brush = gradient, fontWeight = FontWeight.Bold)),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

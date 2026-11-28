@@ -840,7 +840,8 @@ fun MobileApp(
                 onSelect = ::selectTab,
                 navigationVisible = routeStack.isEmpty(),
                 floatingNavigation = useFloatingNavBar,
-                floatingSeparateKey = MobileRoute.Search.takeIf { it in visibleTabRoutes },
+                // Merit: Search sits inside the single nav pill.
+                floatingSeparateKey = null,
                 onFloatingNavigationHeightChanged = { floatingNavBarHeight = it },
                 navigationSuiteType = adaptiveLayout.navigationSuiteType,
                 navigationItemVerticalArrangement = Arrangement.Center,

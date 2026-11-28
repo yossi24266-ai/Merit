@@ -5792,4 +5792,13 @@
     <string name="metroeq_preset_headphones">Headphones</string>
     <string name="metroeq_preset_small_speakers">Phone speaker</string>
     <string name="metroeq_preset_car">Car</string>
+    <!-- Merit: Home greeting. -->
+    <string name="merit_greeting_morning">Good morning</string>
+    <string name="merit_greeting_afternoon">Good afternoon</string>
+    <string name="merit_greeting_evening">Good evening</string>
+    <string name="merit_greeting_night">Late night vibes</string>
+    <!-- Merit: Home hero card. -->
+    <string name="merit_mix_label">Made for you</string>
+    <string name="merit_mix_title">Merit Mix</string>
+    <string name="merit_mix_subtitle">A fresh shuffle of everything on your Home</string>
 </resources>

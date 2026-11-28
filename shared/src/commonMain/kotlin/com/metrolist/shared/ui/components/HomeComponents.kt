@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -85,7 +87,13 @@ fun SectionTitle(
     onShuffleClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
+    // Merit: bold white titles marked by a short violet-to-cyan bar, instead of large coloured headlines.
+    val titleStyle =
+        if (isWide) {
+            MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
+        } else {
+            MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+        }
     val rowHeight = if (isWide || label != null) 60.dp else 50.dp
 
     Row(
@@ -121,15 +129,27 @@ fun SectionTitle(
             Spacer(modifier = Modifier.width(10.dp))
         }
 
+        if (thumbnailUrl == null) {
+            Box(
+                modifier =
+                    Modifier
+                        .width(4.dp)
+                        .height(if (isWide) 26.dp else 22.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(Brush.verticalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+
         Column(modifier = Modifier.weight(1f)) {
             if (label != null) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.secondary,
                 )
             }
 
@@ -138,26 +158,28 @@ fun SectionTitle(
                 style = titleStyle,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
 
         if (onClick != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (showSeeAllLabel && seeAllLabel != null) {
-                    Text(
-                        text = seeAllLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                SectionActionButton(
-                    icon = MetrolistIcons.Outlined.ChevronRight,
+            Row(
+                modifier = Modifier.padding(start = 8.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (showSeeAllLabel && seeAllLabel != null) seeAllLabel else stringResource(Res.string.see_all),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.ChevronRight,
                     contentDescription = null,
-                    isWide = isWide,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(20.dp),
                 )
             }
         } else if (onShuffleClick != null) {
@@ -186,15 +208,16 @@ private fun SectionActionButton(
     isWide: Boolean = false,
 ) {
     val boxSize = if (isWide) 56.dp else 48.dp
-    val surfaceSize = Modifier.size(40.dp, 32.dp)
+    val surfaceSize = Modifier.size(38.dp)
     val iconSize = 20.dp
+    val gradient = Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary))
 
     Box(
         modifier = Modifier.size(boxSize),
         contentAlignment = Alignment.Center,
     ) {
         val content: @Composable () -> Unit = {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxSize().background(gradient), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = icon,
                     contentDescription = contentDescription,

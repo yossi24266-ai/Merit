@@ -394,8 +394,8 @@ class Settings(
     var expressiveMiniPlayerShapeMotion by preference(ExpressiveMiniPlayerShapeMotionKey, true)
 
     var miniplayerFocusMode by preference(false)
-    // Merit defaults: glowing gradient player, gradient mini player pill and floating nav bar.
-    var miniPlayerBackgroundStyle by preference("GRADIENT")
+    // Merit defaults: glowing gradient player, glass mini player pill and floating nav bar.
+    var miniPlayerBackgroundStyle by preference("DEFAULT")
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)

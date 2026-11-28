@@ -79,3 +79,10 @@ fun Color.asGlowColor(): Color {
     if (hsv.any { it.isNaN() }) return this
     return Color.hsv(hsv[0].coerceIn(0f, 360f), hsv[1].coerceIn(0f, 1f), maxOf(hsv[2], 0.85f).coerceIn(0f, 1f))
 }
+
+/** A saturated mid-tone of this colour that white text reads well on, for hero cards in any theme. */
+fun Color.asVividTone(): Color {
+    val hsv = toHsv()
+    if (hsv.any { it.isNaN() }) return this
+    return Color.hsv(hsv[0].coerceIn(0f, 360f), maxOf(hsv[1], 0.6f).coerceIn(0f, 1f), 0.7f)
+}

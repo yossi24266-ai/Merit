@@ -4,6 +4,7 @@ package com.metrolist.shared.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -44,12 +45,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.theme.meritGlowBorder
+import com.metrolist.shared.ui.theme.meritGlowBrush
 import com.metrolist.shared.ui.theme.meritGlowShadow
 
 val LocalFloatingNavBar = compositionLocalOf { false }
@@ -188,20 +192,19 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
-        label = "floatingItemIndicator",
-    )
+    // Merit: icon-only tabs; the selected tab becomes a violet-to-cyan pill with its label.
+    val indicatorAlpha by animateFloatAsState(if (selected) 1f else 0f, label = "floatingItemIndicator")
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "floatingItemContent",
     )
+    val indicatorBrush = meritGlowBrush(MaterialTheme.colorScheme)
     Row(
         modifier =
             modifier
                 .height(FloatingItemHeight)
                 .clip(CircleShape)
-                .background(indicator)
+                .background(brush = indicatorBrush, shape = CircleShape, alpha = indicatorAlpha)
                 .focusOutline(CircleShape)
                 .selectable(
                     selected = selected,
@@ -209,27 +212,28 @@ private fun <T> FloatingNavigationItem(
                     role = Role.Tab,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(),
-                ).padding(horizontal = 16.dp),
+                ).semantics { contentDescription = item.label }
+                .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
+        Icon(imageVector = if (selected) item.selectedIcon else item.icon, contentDescription = null, tint = contentColor)
         AnimatedVisibility(
             visible = selected,
             enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
             exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
                 Spacer(Modifier.width(8.dp))
+                Text(
+                    text = item.label,
+                    color = contentColor,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
-        Text(
-            text = item.label,
-            color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }

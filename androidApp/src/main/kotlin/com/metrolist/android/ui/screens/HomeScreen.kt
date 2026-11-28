@@ -30,11 +30,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -118,6 +116,25 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import com.metrolist.shared.ui.theme.meritGlowBorder
+import com.metrolist.shared.ui.theme.meritGlowShadow
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
+import org.jetbrains.compose.resources.painterResource
+import com.metrolist.shared.generated.resources.logo
+import com.metrolist.shared.generated.resources.merit_mix_label
+import com.metrolist.shared.generated.resources.merit_mix_subtitle
+import com.metrolist.shared.generated.resources.merit_mix_title
+import com.metrolist.shared.ui.theme.asVividTone
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -350,6 +367,12 @@ fun HomeScreen(
                                 modifier = Modifier.padding(top = 1.dp),
                             )
                         }
+                        item(key = "merit_mix_hero") {
+                            MeritMixHero(
+                                onClick = ::shuffleHomeContent,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp),
+                            )
+                        }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(
                                 onClick = onNavigateToWrapped,
@@ -409,25 +432,22 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    SmallFloatingActionButton(
+                    // Merit: a glass mic button; the Merit Mix card on Home replaces the shuffle button.
+                    Surface(
                         onClick = onNavigateToRecognition,
-                        shape = RoundedCornerShape(8.dp),
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        border = meritGlowBorder(MaterialTheme.colorScheme, 1.dp),
                     ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Outlined.AudioCapture,
-                            contentDescription = stringResource(Res.string.recognize_music),
-                        )
-                    }
-                    FloatingActionButton(
-                        onClick = ::shuffleHomeContent,
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Rounded.Shuffle,
-                            contentDescription = stringResource(Res.string.shuffle),
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = MetrolistIcons.Outlined.AudioCapture,
+                                contentDescription = stringResource(Res.string.recognize_music),
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -450,6 +470,92 @@ fun HomeScreen(
             onDismiss = { showSpeedDialSurpriseMenu = false },
             onSetPinned = viewModel.shared::setSpeedDialSurprisePinned,
         )
+    }
+}
+
+/** Merit's Home hero: a gradient "Merit Mix" card that shuffles everything on Home. */
+@Composable
+private fun MeritMixHero(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(28.dp)
+    val start = colors.primary.asVividTone()
+    val end = colors.secondary.asVividTone()
+    Surface(
+        onClick = onClick,
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(150.dp)
+                .meritGlowShadow(shape, start, 20.dp),
+        shape = shape,
+        color = Color.Transparent,
+        contentColor = Color.White,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(Brush.linearGradient(listOf(start, end))),
+        ) {
+            Icon(
+                painter = painterResource(Res.drawable.logo),
+                contentDescription = null,
+                tint = Color.White.copy(alpha = 0.16f),
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .offset(x = 28.dp)
+                        .size(170.dp),
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 22.dp, end = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(Res.string.merit_mix_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color.White.copy(alpha = 0.85f),
+                    maxLines = 1,
+                )
+                Text(
+                    text = stringResource(Res.string.merit_mix_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                )
+                Text(
+                    text = stringResource(Res.string.merit_mix_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.85f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(18.dp)
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Filled.PlayArrow,
+                    contentDescription = null,
+                    tint = start,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+        }
     }
 }
 
