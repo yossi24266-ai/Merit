@@ -1,8 +1,7 @@
 # Agent guide
 
-> **Merit fork note:** This checkout is Merit, a personal fork of Metrolist. The upstream contribution rules
-> below (PR process, AI disclosure, rejected features such as custom app icons) apply to Metrolist itself, not to
-> Merit's own changes. Merit-specific code lives in `shared/.../ui/theme/MeritTheme.kt` and
+> **Merit note:** The contribution rules below (PR process, AI disclosure, rejected features such as custom app
+> icons) are inherited project guidelines and do not restrict Merit's own design changes. Merit-specific code lives in `shared/.../ui/theme/MeritTheme.kt` and
 > `shared/.../ui/settings/CustomThemeSetting.kt`, and its APK is built by `.github/workflows/build-merit.yml`.
 
 Metrolist is a YouTube Music client for Android, desktop and iOS.

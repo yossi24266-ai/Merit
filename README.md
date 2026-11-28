@@ -1,77 +1,55 @@
 <div align="center">
   <img src="assets/merit/merit-icon.png" alt="Merit icon" width="200" height="200" />
   <h1>Merit</h1>
-  <h3>A violet-and-cyan YouTube Music client for Android, built on Metrolist</h3>
+  <h3>A glowing violet-and-cyan YouTube Music client for Android</h3>
 </div>
 
-Merit is a fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist) (GPL-3.0). It keeps every
-Metrolist feature and adds its own look:
+Merit plays YouTube Music with a look of its own: violet and cyan light, gradient highlights and a
+layout built around your music.
 
-- **Merit theme by default.** A violet primary, cyan accent and aqua highlight across the whole app,
-  with white text in dark mode and near-white surfaces in light mode. Widgets and the splash screen follow it too.
-- **Custom theme builder.** Settings > Appearance > Color theme > Custom theme. Start from nine presets
-  (Merit, Aurora, Sunset, Ocean, Sakura, Ember, Midnight, Neon, Graphite) or mix your own primary, accent
-  and highlight colors with hue, saturation and brightness sliders or a hex code, set how strongly
-  backgrounds are tinted, see a live preview, then tap Apply. If a mix would make text hard to read, the
-  builder warns you and the app falls back to the Merit theme instead of becoming unreadable.
-- **Dynamic colors are still there.** Choose Color theme > Dynamic to get Metrolist's Material You,
-  seed color and song-artwork colors back.
-- **Merit branding.** A clean white "M" with a play triangle on Merit violet as the launcher icon, with a
-  matching themed (monochrome) icon, notification icon, in-app logo and Android TV banner. The full glowing
-  logo artwork is kept at `assets/merit/merit-logo.png`.
-- **Installs next to Metrolist.** Merit uses its own package name (`com.merit.music`), so you can keep both.
+## Features
 
-Everything else is Metrolist: YouTube Music playback with or without an account, downloads, lyrics
-with translation, Listen Together, casting, music recognition, Discord presence, Last.fm and ListenBrainz
-scrobbling, backups and playlist imports, video playback, players and widgets.
+- **Merit look everywhere.** Violet, cyan and white across the app, a soft aurora glow behind Home,
+  Library and Search, glowing outlines and the DM Sans typeface.
+- **Home made for you.** A time-of-day greeting, a Merit Mix card that shuffles everything on Home,
+  clean section titles and glass filter chips.
+- **One floating nav pill.** Home, Search and Library in a single glowing bar, with a gradient
+  highlight on the open tab.
+- **Glowing player.** An animated gradient background from the album art, glowing artwork and play
+  button, and a wavy progress bar.
+- **Custom themes.** Settings > Appearance > Color theme > Custom theme: start from nine presets
+  (Merit, Aurora, Sunset, Ocean, Sakura, Ember, Midnight, Neon, Graphite) or mix your own colors with
+  sliders or a hex code, with a live preview. Merit warns you if a mix would be hard to read.
+  Prefer wallpaper or album-art colors? Choose Color theme > Dynamic.
+- **27 equalizer presets**, including Merit signature, Deep bass, Hip-hop, R&B, Party, Lo-fi, Late
+  night, Podcasts and voice, Headphones, Phone speaker and Car, plus fully custom profiles.
+- **Everything a music app needs.** Play with or without an account, downloads, synced lyrics with
+  translation, Listen Together, casting, music recognition, widgets, Discord presence, Last.fm and
+  ListenBrainz scrobbling, backups, playlist imports and video playback.
 
 > [!WARNING]
 > Using a third-party client to access YouTube Music may violate YouTube's Terms of Service. Use Merit at your own risk.
 
-## Get the APK (no computer setup needed)
+## Download
 
-GitHub builds the APK for you on its free servers:
+Get the newest APK from the [Releases](../../releases) page and open it on your Android phone.
+New versions install over old ones and keep your data.
 
-1. Create a GitHub repository (public repos get the most build minutes and memory) and upload this project to it.
-   With [Git](https://git-scm.com/downloads) installed, run this inside the project folder:
-   ```sh
-   git init -b main
-   git add .
-   git commit -m "Merit"
-   git remote add origin https://github.com/YOUR-NAME/merit.git
-   git push -u origin main
-   ```
-   The browser's "upload files" page is limited to 100 files, so use Git or GitHub Desktop for this project.
-2. Pushing to `main` starts the **Build Merit APK** workflow. You can also start it from
-   **Actions > Build Merit APK > Run workflow**. The first build takes roughly 30 to 60 minutes; later builds reuse caches.
-3. When it finishes, open the repository's **Releases** page on your phone and tap `Merit-<version>.apk`.
-   Android will ask you to allow installs from your browser the first time.
+## Building
 
-Every build is signed with `androidApp/merit.keystore`, so new APKs install over old ones and keep your data.
-Anyone with this keystore can sign an APK that installs over yours, so keep the repository private if that matters to you.
-
-Optional: add `LASTFM_API_KEY` and `LASTFM_SECRET` as repository secrets (Settings > Secrets and variables > Actions)
-to turn on Last.fm scrobbling. Without them, everything else works.
-
-## Build locally
-
-You need Temurin Java 25 (25.0.5.1 or newer) and the Android SDK. Then:
+Every push to `main` builds a signed APK with GitHub Actions (**Actions > Build Merit APK**) and
+publishes it to Releases. To build locally you need Temurin Java 25 and the Android SDK:
 
 ```sh
 ./gradlew :androidApp:assembleIzzy
 ```
 
-The APK lands in `androidApp/build/outputs/apk/izzy/`. The `izzy` variant is the release build without
-Metrolist's self-updater or crash uploads, which is what Merit ships.
+The APK lands in `androidApp/build/outputs/apk/izzy/`. Optional repository secrets `LASTFM_API_KEY`
+and `LASTFM_SECRET` turn on Last.fm scrobbling.
 
-## Notes
+## License
 
-- Merit has no update server, so the in-app updater is turned off. Build a new APK to update.
-- Discord Rich Presence still uses Metrolist's Discord application, so Discord shows the activity under Metrolist's name.
-- Metrolist's private Lyprio lyrics server is not available to forks; the other lyrics providers work normally.
-
-## Credits and license
-
-Merit is based on [Metrolist](https://github.com/MetrolistGroup/Metrolist) by Mo Agamy and the
-Metrolist contributors, and is licensed under the [GNU General Public License v3.0](LICENSE), like Metrolist.
-The original Metrolist README is kept at [docs/METROLIST_README.md](docs/METROLIST_README.md).
+Merit is free software under the [GNU General Public License v3.0](LICENSE). It includes open-source
+code from the [Metrolist](https://github.com/MetrolistGroup/Metrolist) project, also GPL-3.0, whose
+copyright notices are kept in the source files. DM Sans is used under the SIL Open Font License
+(`assets/merit/fonts/DMSans-OFL.txt`).

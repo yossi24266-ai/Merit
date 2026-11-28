@@ -161,6 +161,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
+import com.metrolist.shared.ui.theme.meritAurora
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -428,6 +429,7 @@ fun SearchScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .meritAurora(MaterialTheme.colorScheme)
                     .padding(paddingValues)
                     .nestedScroll(fabNestedScrollConnection),
             contentAlignment = Alignment.TopCenter,

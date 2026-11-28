@@ -65,7 +65,7 @@ jobs:
           if (( heap_gb > 10 )); then heap_gb=10; fi
           if (( heap_gb < 4 )); then heap_gb=4; fi
           echo "Runner memory: ${mem_gb} GB, Gradle heap: ${heap_gb} GB"
-          # The izzy variant is the release build without Metrolist's self-updater or crash uploads.
+          # The izzy variant is the release build without the self-updater or crash uploads.
           ./gradlew :androidApp:assembleIzzy \
             --no-daemon --no-configuration-cache --no-scan --stacktrace \
             --max-workers="$(nproc)" \

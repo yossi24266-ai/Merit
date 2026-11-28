@@ -98,6 +98,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
+import com.metrolist.shared.ui.theme.asGlowColor
+import com.metrolist.shared.ui.theme.meritGlowShadow
 
 data class PlayerControlAction(
     val icon: ImageVector,
@@ -274,6 +276,8 @@ fun PlayerPrimaryControls(
                     .pointerHoverIcon(PointerIcon.Hand)
                     .widthIn(min = minPlayWidth)
                     .weight(playPauseWeight)
+                    // Merit: the big play button glows in its own colour.
+                    .then(if (isCompact) Modifier else Modifier.meritGlowShadow(playShape, centerButtonContainerColor.asGlowColor(), 24.dp))
                     .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
                     .then(
                         if (playPauseFocusRequester != null) {

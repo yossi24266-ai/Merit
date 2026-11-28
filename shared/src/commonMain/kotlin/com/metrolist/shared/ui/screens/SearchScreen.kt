@@ -85,6 +85,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.viewmodels.SearchViewModel
 import org.jetbrains.compose.resources.stringResource
+import com.metrolist.shared.ui.theme.meritGlowBorder
 
 data class SearchScreenText(
     val contentText: SearchContentText,
@@ -331,6 +332,8 @@ fun SearchBar(
                 color = searchBarColors.containerColor,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
+                // Merit: glowing gradient outline on the search field.
+                border = meritGlowBorder(MaterialTheme.colorScheme, 1.5.dp),
             )
         } else {
             val barHeight = if (isTv) 48.dp else 40.dp
