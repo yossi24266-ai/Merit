@@ -226,6 +226,7 @@ import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
+import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.get
@@ -413,8 +414,10 @@ class Settings(
 
     val isPlayerCastButtonVisible: Boolean
         get() = castEnabled && showPlayerCastButton
-    var playerBackgroundStyle by preference(PlayerBackgroundStyle.ANIMATED_GRADIENT)
-    var sliderStyle by preference(SliderStyle.WAVY)
+    // Merit: animated player background and wavy seek bar on phones. On desktop every animation
+    // repaints the whole window, so the calm styles are the default there.
+    var playerBackgroundStyle by preference(if (isDesktop) PlayerBackgroundStyle.SOLID else PlayerBackgroundStyle.ANIMATED_GRADIENT)
+    var sliderStyle by preference(if (isDesktop) SliderStyle.DEFAULT else SliderStyle.WAVY)
     var sliderTrackThicknessDp by preference(SliderTrackThicknessDpKey, 5f)
     var playbackSpeed by preference(PlaybackSpeedKey, 1f)
     var playbackPitch by preference(PlaybackPitchKey, 1f)

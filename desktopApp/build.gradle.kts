@@ -92,20 +92,18 @@ group = "com.metrolist"
 val appVersion = providers.gradleProperty("appVersion").get()
 version = appVersion
 
+// Merit favours a smooth UI over the smallest memory footprint: the optimizing JIT stays on, the
+// code cache has room for it, and the heap is large enough that image loading doesn't force constant GCs.
 val desktopMemoryJvmArgs =
     listOf(
         "-XX:MaxDirectMemorySize=128m",
-        "-Xms32m",
-        "-Xmx384m",
+        "-Xms64m",
+        "-Xmx768m",
         "-XX:+UseG1GC",
-        "-XX:MinHeapFreeRatio=10",
-        "-XX:MaxHeapFreeRatio=20",
         "-XX:+ExplicitGCInvokesConcurrent",
         "-XX:ParallelGCThreads=2",
         "-XX:ConcGCThreads=1",
-        "-XX:TieredStopAtLevel=1",
-        "-XX:CICompilerCount=1",
-        "-XX:ReservedCodeCacheSize=32m",
+        "-XX:ReservedCodeCacheSize=128m",
         "-XX:TrimNativeHeapInterval=5000",
         "-XX:+UseCompactObjectHeaders",
         "-Djdk.nio.maxCachedBufferSize=262144",
