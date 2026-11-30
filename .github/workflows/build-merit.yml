@@ -171,11 +171,10 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
           version=$(sed -n 's/^appVersion=//p' gradle.properties)
-          tag="v${version}+${RUN_NUMBER}"
+          tag="v${version}"
           # The release job publishes the APK; wait for it if it hasn't finished yet.
           for _ in $(seq 1 60); do
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -260,12 +259,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.apk.outputs.version }}
-          RUN_NUMBER: ${{ github.run_number }}
           WINDOWS_RESULT: ${{ needs.windows.result }}
         run: |
           set -euo pipefail
-          # Build metadata (+N) keeps every run unique while the version stays a stable release for the in-app updater.
-          tag="v${VERSION}+${RUN_NUMBER}"
+          # One release per version. A rebuild of the same version replaces that release's files.
+          tag="v${VERSION}"
           notes="Android: download the APK below and open it on your phone to install or update Merit."
           notes+=$'\n\n'"iPhone: download the IPA below and install it with Sideloadly, AltStore or SideStore (it is unsigned, so a sideloading tool signs it with your Apple ID). The iPhone build takes longer, so the IPA can appear here a while after the other files."
           if [[ "$WINDOWS_RESULT" == "success" ]]; then
@@ -274,8 +272,12 @@ jobs:
           shopt -s nullglob
           files=(dist/*.apk dist/*.ipa dist/*.zip)
           ls -lh "${files[@]}"
-          gh release create "$tag" "${files[@]}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "Merit ${VERSION} (build ${RUN_NUMBER})" \
-            --notes "$notes"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Merit ${VERSION}" \
+              --notes "$notes"
+          fi
