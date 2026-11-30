@@ -35,7 +35,7 @@ layout built around your music.
 
 ## Download
 
-Visit the Merit website or the [Releases](../../releases) page:
+Visit the Merit website at **[meritmusic.netlify.app](https://meritmusic.netlify.app)** or the [Releases](../../releases) page:
 
 - **Android:** download the APK and open it on your phone.
 - **iPhone:** download the IPA and install it with Sideloadly, AltStore or SideStore.

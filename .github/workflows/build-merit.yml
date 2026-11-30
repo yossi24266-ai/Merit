@@ -12,6 +12,8 @@ on:
       - '**.md'
       - 'docs/**'
       - 'fastlane/**'
+      - 'site/**'
+      - 'netlify.toml'
 
 concurrency:
   group: merit-apk-${{ github.ref }}

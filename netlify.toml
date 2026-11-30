@@ -1,0 +1,4 @@
+# Merit website on Netlify: serve the site/ folder as-is, no build step.
+[build]
+  publish = "site"
+  command = ""

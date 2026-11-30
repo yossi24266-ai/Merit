@@ -80,5 +80,9 @@
 -dontwarn com.charleskorn.kaml.**
 -dontwarn org.jetbrains.compose.devtools.**
 -dontwarn org.jetbrains.compose.reload.**
+# Nucleus's Tao window backend references hooks from a patched Compose UI that the Windows build doesn't ship;
+# those code paths only run when the patched classes are present.
+-dontwarn androidx.compose.ui.node.NucleusLayerDamage
+-dontwarn androidx.compose.ui.graphics.layer.NucleusGraphicsLayerHooks
 
 -keepattributes Exceptions,InnerClasses,Signature,EnclosingMethod,*Annotation*
