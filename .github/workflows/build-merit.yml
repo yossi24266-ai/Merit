@@ -132,18 +132,18 @@ jobs:
 
       - name: Link the Kotlin framework
         id: release_link
-        # The optimized build can take hours on GitHub's Macs. Give it a fair try, then fall back.
-        timeout-minutes: 100
+        # The optimized build runs out of memory or takes hours on GitHub's Macs. Give it a fair try, then fall back.
+        timeout-minutes: 45
         continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
           # Link on its own, before Xcode starts, with one worker and no other Gradle work running.
-          # Xcode's Gradle step then finds the framework up to date. The Java heap stays at 6 GB so the
-          # optimizer, which runs outside the heap, has the rest of the memory instead of swapping.
+          # Xcode's Gradle step then finds the framework up to date. The heap leaves a few GB for the
+          # rest of the system so the runner doesn't swap.
           props="${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
           mkdir -p "$(dirname "$props")"
-          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
+          echo "org.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
           ./gradlew :shared:linkReleaseFrameworkIosArm64 \
             --no-configuration-cache --no-scan --stacktrace --max-workers=1
           ./gradlew --stop
@@ -159,7 +159,22 @@ jobs:
           ./gradlew :shared:linkDebugFrameworkIosArm64 \
             --no-configuration-cache --no-scan --stacktrace --max-workers=2
           ./gradlew --stop
-          echo "KOTLIN_FRAMEWORK_BUILD_TYPE=debug" >> "$GITHUB_ENV"
+          # Point Xcode's Kotlin build step at the unoptimized framework. It still syncs the Compose
+          # resources into the app, and the framework is copied to where the Release link looks for it.
+          python3 - <<'PY'
+          from pathlib import Path
+          project = Path("iosApp/iosApp.xcodeproj/project.pbxproj")
+          text = project.read_text()
+          old = "./gradlew :shared:embedAndSignAppleFrameworkForXcode\\n"
+          new = (
+              "CONFIGURATION=Debug ./gradlew :shared:embedAndSignAppleFrameworkForXcode\\n"
+              "rm -rf shared/build/xcode-frameworks/Release/$SDK_NAME\\n"
+              "mkdir -p shared/build/xcode-frameworks/Release\\n"
+              "cp -R shared/build/xcode-frameworks/Debug/$SDK_NAME shared/build/xcode-frameworks/Release/\\n"
+          )
+          assert text.count(old) == 1, "Kotlin build step not found in the Xcode project"
+          project.write_text(text.replace(old, new))
+          PY
 
       - name: Build unsigned IPA
         shell: bash
