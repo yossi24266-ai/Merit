@@ -17,7 +17,8 @@ on:
 
 concurrency:
   group: merit-apk-${{ github.ref }}
-  cancel-in-progress: true
+  # Let a running build finish (the iPhone build can wait a long time for a Mac); newer pushes queue behind it.
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -69,7 +70,7 @@ jobs:
           if (( heap_gb > 10 )); then heap_gb=10; fi
           if (( heap_gb < 4 )); then heap_gb=4; fi
           echo "Runner memory: ${mem_gb} GB, Gradle heap: ${heap_gb} GB"
-          # The izzy variant is the release build without the self-updater or crash uploads.
+          # The izzy variant is the release build without crash uploads; it checks Merit's releases for updates.
           ./gradlew :androidApp:assembleIzzy \
             --no-daemon --no-configuration-cache --no-scan --stacktrace \
             --max-workers="$(nproc)" \
@@ -104,9 +105,19 @@ jobs:
 
   ipa:
     name: Merit IPA (iPhone)
-    runs-on: macos-latest
-    timeout-minutes: 180
+    # GitHub's Apple-silicon Macs are often too busy to take the job at all; the Intel Mac image has
+    # free capacity and twice the memory. Kotlin/Native and Xcode still build for iPhone (arm64) there.
+    runs-on: macos-15-intel
+    timeout-minutes: 240
     steps:
+      - name: Use the newest Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcode=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -123,12 +134,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The free macOS runner has 7 GB of memory. Link the release framework on its own, before
-          # Xcode starts, with most of that memory, one worker and no other Gradle work running.
-          # Xcode's Gradle step then finds the framework up to date.
+          # Link the release framework on its own, before Xcode starts, with most of the runner's memory,
+          # one worker and no other Gradle work running. Xcode's Gradle step then finds it up to date.
           props="${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
           mkdir -p "$(dirname "$props")"
-          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
+          mem_gb=$(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))
+          heap_gb=$(( mem_gb - 3 ))
+          echo "org.gradle.jvmargs=-Xmx${heap_gb}g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
           ./gradlew :shared:linkReleaseFrameworkIosArm64 \
             --no-configuration-cache --no-scan --stacktrace --max-workers=1
           ./gradlew --stop
@@ -232,7 +244,8 @@ jobs:
           WINDOWS_RESULT: ${{ needs.windows.result }}
         run: |
           set -euo pipefail
-          tag="v${VERSION}-build${RUN_NUMBER}"
+          # Build metadata (+N) keeps every run unique while the version stays a stable release for the in-app updater.
+          tag="v${VERSION}+${RUN_NUMBER}"
           notes="Android: download the APK below and open it on your phone to install or update Merit."
           if [[ "$IPA_RESULT" == "success" ]]; then
             notes+=$'\n\n'"iPhone: download the IPA below and install it with Sideloadly, AltStore or SideStore (it is unsigned, so a sideloading tool signs it with your Apple ID)."

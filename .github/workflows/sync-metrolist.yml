@@ -1,0 +1,181 @@
+name: Sync Metrolist fixes
+
+# Once a week, brings Metrolist's new commits into Merit.
+# Merit's own design, names and version win wherever both sides changed the same lines.
+# If the result builds, it is pushed to main and a new Merit release is built.
+# If it doesn't apply or doesn't build, an issue explains what needs a human.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: merit-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+env:
+  UPSTREAM: https://github.com/MetrolistGroup/Metrolist.git
+
+jobs:
+  sync:
+    name: Sync Metrolist
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Free disk space
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/node_modules /usr/share/swift || true
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          submodules: recursive
+
+      - name: Apply new Metrolist commits
+        id: apply
+        shell: bash
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          base=$(tr -d '[:space:]' < .github/metrolist-base)
+          git remote add upstream "$UPSTREAM"
+          git fetch --quiet --filter=blob:none upstream main
+          head=$(git rev-parse upstream/main)
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          if [ "$base" = "$head" ]; then
+            echo "Merit already has every Metrolist commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git log --oneline "$base..$head" > /tmp/upstream-commits.txt
+          echo "New Metrolist commits: $(wc -l < /tmp/upstream-commits.txt)"
+          # Merit owns its CI, docs for contributors, store listing, website, artwork and the pinned submodules.
+          git diff --binary "$base" "$head" -- . \
+            ':(exclude).github' ':(exclude)README.md' ':(exclude)AGENTS.md' ':(exclude)CLAUDE.md' \
+            ':(exclude)fastlane' ':(exclude)site' ':(exclude)netlify.toml' \
+            ':(exclude)metroproto' ':(exclude)opusDecoder/src/main/jni/libopus' \
+            ':(exclude)*.png' ':(exclude)*.webp' ':(exclude)*.ico' ':(exclude)*.icns' ':(exclude)*.svg' \
+            > /tmp/upstream.patch
+          if [ ! -s /tmp/upstream.patch ]; then
+            echo "Nothing in the new commits touches the app."
+            echo "changed=empty" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git apply --3way /tmp/upstream.patch > /tmp/apply.log 2>&1
+          status=$?
+          cat /tmp/apply.log
+          unmerged=$(git diff --name-only --diff-filter=U)
+          if [ $status -ne 0 ] && [ -z "$unmerged" ]; then
+            echo "reason=The changes could not be applied." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          python3 scripts/merit_sync_resolve.py | tee /tmp/resolved.txt
+          git add -A
+          markers=$(git diff --cached --name-only --diff-filter=d -z | xargs -0 -r grep -lE '^(<<<<<<<|>>>>>>>) ' -- || true)
+          if [ -n "$markers" ]; then
+            echo "$markers"
+            echo "reason=Some conflicts are still marked in the files listed in the log." >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "version=$(grep '^appVersion=' gradle.properties | cut -d= -f2)" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Java 25 and Gradle
+        if: steps.apply.outputs.changed == 'true'
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: merit-android
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        if: steps.apply.outputs.changed == 'true'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+
+      - name: Check that Merit still builds
+        id: build
+        if: steps.apply.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mem_gb=$(awk '/MemTotal/ { printf "%d", $2 / 1024 / 1024 }' /proc/meminfo)
+          heap_gb=$(( mem_gb - 3 ))
+          if (( heap_gb > 10 )); then heap_gb=10; fi
+          if (( heap_gb < 4 )); then heap_gb=4; fi
+          ./gradlew :androidApp:assembleIzzy \
+            --no-daemon --no-configuration-cache --no-scan \
+            --max-workers="$(nproc)" \
+            -x :androidApp:lintVitalIzzy \
+            "-Dorg.gradle.jvmargs=-Xmx${heap_gb}g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            2>&1 | tee /tmp/build.log
+
+      - name: Push and start a release build
+        if: steps.apply.outputs.changed == 'true' || steps.apply.outputs.changed == 'empty'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.apply.outputs.head }}
+          VERSION: ${{ steps.apply.outputs.version }}
+          CHANGED: ${{ steps.apply.outputs.changed }}
+        run: |
+          set -euo pipefail
+          echo "$HEAD_SHA" > .github/metrolist-base
+          git add .github/metrolist-base
+          if [ "$CHANGED" = "true" ]; then
+            {
+              echo "chore: sync Metrolist fixes (Merit $VERSION)"
+              echo
+              echo "Brings in Metrolist up to ${HEAD_SHA:0:9}."
+            } > /tmp/msg.txt
+          else
+            echo "chore: record Metrolist ${HEAD_SHA:0:9} as synced" > /tmp/msg.txt
+          fi
+          git commit --quiet -F /tmp/msg.txt
+          git push origin HEAD:main
+          if [ "$CHANGED" = "true" ]; then
+            # Pushes made with this token don't start other workflows, so start the release build directly.
+            gh workflow run build-merit.yml --ref main
+          fi
+
+      - name: Ask for help when the sync needs a human
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REASON: ${{ steps.apply.outputs.reason || 'Merit no longer builds with the new Metrolist changes.' }}
+          BASE: ${{ steps.apply.outputs.base }}
+          HEAD_SHA: ${{ steps.apply.outputs.head }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          title="Metrolist sync needs attention"
+          {
+            echo "$REASON"
+            echo
+            echo "Metrolist range: ${BASE:0:9}..${HEAD_SHA:0:9}. Nothing was pushed; main is unchanged."
+            echo "Log: $RUN_URL"
+            if [ -s /tmp/build.log ]; then
+              echo
+              echo '```'
+              grep -E '^e: |error:|FAILURE' /tmp/build.log | head -40
+              echo '```'
+            fi
+          } > /tmp/issue.md
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/issue.md
+          else
+            gh issue create --title "$title" --body-file /tmp/issue.md
+          fi

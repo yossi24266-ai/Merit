@@ -264,7 +264,7 @@ android {
         applicationId = "com.merit.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 161
+        versionCode = 162
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -332,11 +332,12 @@ android {
             matchingFallbacks += "release"
         }
         // IzzyOnDroid ships updates itself and must not carry Sentry or Lyprio credentials.
-        // Merit's GitHub Actions build uses this variant: no self-updater and no crash uploads to Metrolist.
+        // Merit's GitHub Actions build uses this variant: no crash uploads to Metrolist, and an updater that
+        // installs new Merit versions from Merit's own GitHub Releases.
         create("izzy") {
             initWith(getByName("release"))
             manifestPlaceholders["appLabel"] = "Merit"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("Boolean", "UPDATER_ENABLED", "true")
             matchingFallbacks += "release"
         }
         debug {
