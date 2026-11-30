@@ -1,8 +1,8 @@
 name: Build Merit APK
 
-# Builds a signed Merit APK on GitHub's free runners.
+# Builds a signed Merit APK and an unsigned Merit IPA on GitHub's free runners.
 # Run it from the Actions tab (Build Merit APK > Run workflow), or push to main.
-# The APK is attached to a GitHub Release (easy to download on a phone) and kept as a run artifact.
+# Both files are attached to a GitHub Release (easy to download on a phone) and kept as run artifacts.
 
 on:
   workflow_dispatch:
@@ -25,6 +25,8 @@ jobs:
     name: Merit APK
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      version: ${{ steps.apk.outputs.version }}
     steps:
       - name: Free disk space
         shell: bash
@@ -98,17 +100,77 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
 
+  ipa:
+    name: Merit IPA (iPhone)
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare Java 25 and Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: merit-ios
+          persist-configuration-cache: 'false'
+
+      - name: Build unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          bash scripts/build_ios.sh --ipa
+
+      - name: Collect IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          mv dist/Metrolist.ipa "dist/Merit-${version}.ipa"
+          ls -lh dist/*.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Merit-iOS-build${{ github.run_number }}
+          path: dist/*.ipa
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [apk, ipa]
+    # Publish the APK even if the iPhone build fails.
+    if: ${{ always() && needs.apk.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build files
+        uses: actions/download-artifact@v5
+        with:
+          path: dist
+          merge-multiple: true
+
       - name: Publish GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.apk.outputs.version }}
+          VERSION: ${{ needs.apk.outputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
+          IPA_RESULT: ${{ needs.ipa.result }}
         run: |
           set -euo pipefail
           tag="v${VERSION}-build${RUN_NUMBER}"
-          gh release create "$tag" dist/*.apk \
+          notes="Android: download the APK below and open it on your phone to install or update Merit."
+          if [[ "$IPA_RESULT" == "success" ]]; then
+            notes+=$'\n\n'"iPhone: download the IPA below and install it with Sideloadly, AltStore or SideStore (it is unsigned, so a sideloading tool signs it with your Apple ID)."
+          fi
+          shopt -s nullglob
+          files=(dist/*.apk dist/*.ipa)
+          ls -lh "${files[@]}"
+          gh release create "$tag" "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Merit ${VERSION} (build ${RUN_NUMBER})" \
-            --notes "Download the APK below and open it on your Android phone to install or update Merit."
+            --notes "$notes"
