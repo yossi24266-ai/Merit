@@ -131,19 +131,35 @@ jobs:
           persist-configuration-cache: 'false'
 
       - name: Link the Kotlin framework
+        id: release_link
+        # The optimized build can take hours on GitHub's Macs. Give it a fair try, then fall back.
+        timeout-minutes: 100
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
-          # Link the release framework on its own, before Xcode starts, with most of the runner's memory,
-          # one worker and no other Gradle work running. Xcode's Gradle step then finds it up to date.
+          # Link on its own, before Xcode starts, with one worker and no other Gradle work running.
+          # Xcode's Gradle step then finds the framework up to date. The Java heap stays at 6 GB so the
+          # optimizer, which runs outside the heap, has the rest of the memory instead of swapping.
           props="${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
           mkdir -p "$(dirname "$props")"
-          mem_gb=$(( $(sysctl -n hw.memsize) / 1024 / 1024 / 1024 ))
-          heap_gb=$(( mem_gb - 3 ))
-          echo "org.gradle.jvmargs=-Xmx${heap_gb}g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
+          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
           ./gradlew :shared:linkReleaseFrameworkIosArm64 \
             --no-configuration-cache --no-scan --stacktrace --max-workers=1
           ./gradlew --stop
+
+      - name: Link the unoptimized Kotlin framework instead
+        if: steps.release_link.outcome != 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --stop || true
+          pkill -f GradleDaemon || true
+          # The unoptimized framework links in minutes. The app runs a little slower but works the same.
+          ./gradlew :shared:linkDebugFrameworkIosArm64 \
+            --no-configuration-cache --no-scan --stacktrace --max-workers=2
+          ./gradlew --stop
+          echo "KOTLIN_FRAMEWORK_BUILD_TYPE=debug" >> "$GITHUB_ENV"
 
       - name: Build unsigned IPA
         shell: bash
