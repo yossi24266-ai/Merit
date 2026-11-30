@@ -22,7 +22,8 @@ layout built around your music.
   (Merit, Aurora, Sunset, Ocean, Sakura, Ember, Midnight, Neon, Graphite) or mix your own colors with
   sliders or a hex code, with a live preview. Merit warns you if a mix would be hard to read.
   Prefer wallpaper or album-art colors? Choose Color theme > Dynamic.
-- **Save songs as files.** Save any song as M4A, MP4, WAV or the original file from its menu.
+- **Save songs and clips.** Save any song, or just part of it, as M4A, MP4, WAV or the original file.
+- **Your own songs.** Upload your own music files from Library › Uploaded and play them on every device.
 - **27 equalizer presets**, including Merit signature, Deep bass, Hip-hop, R&B, Party, Lo-fi, Late
   night, Podcasts and voice, Headphones, Phone speaker and Car, plus fully custom profiles.
 - **Everything a music app needs.** Play with or without an account, downloads, synced lyrics with
@@ -34,7 +35,12 @@ layout built around your music.
 
 ## Download
 
-Get the newest APK from the [Releases](../../releases) page and open it on your Android phone.
+Visit the Merit website or the [Releases](../../releases) page:
+
+- **Android:** download the APK and open it on your phone.
+- **iPhone:** download the IPA and install it with Sideloadly, AltStore or SideStore.
+- **Windows:** download the Windows ZIP, extract it and run `Merit.exe`.
+
 New versions install over old ones and keep your data.
 
 ## Building

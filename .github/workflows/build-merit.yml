@@ -1,6 +1,6 @@
 name: Build Merit APK
 
-# Builds a signed Merit APK and an unsigned Merit IPA on GitHub's free runners.
+# Builds a signed Merit APK, an unsigned Merit IPA and Merit for Windows on GitHub's free runners.
 # Run it from the Actions tab (Build Merit APK > Run workflow), or push to main.
 # Both files are attached to a GitHub Release (easy to download on a phone) and kept as run artifacts.
 
@@ -153,9 +153,63 @@ jobs:
           path: dist/*.ipa
           if-no-files-found: error
 
+  windows:
+    name: Merit for Windows
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare Java 25 and Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: merit-windows
+          persist-configuration-cache: 'false'
+
+      - name: Set up .NET for the sign-in helper
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: metro-wv2-helper/global.json
+
+      - name: Build the sign-in helper
+        shell: pwsh
+        run: |
+          # The WebView2 helper powers Google sign-in on Windows and must ship inside the app.
+          dotnet publish metro-wv2-helper/metro-wv2-helper.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None `
+            -p:DebugSymbols=false -p:PublishReadyToRun=true -o metro-wv2-helper/out
+          New-Item -ItemType Directory -Force desktopApp/src/desktopMain/resources/windows | Out-Null
+          Copy-Item metro-wv2-helper/out/metro-wv2-helper.exe desktopApp/src/desktopMain/resources/windows/
+
+      - name: Build Merit for Windows
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew :desktopApp:assembleWindowsRelease \
+            --no-daemon --no-configuration-cache --no-scan --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+
+      - name: Name the ZIP
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path gradle.properties -Pattern '^appVersion=(.+)$').Matches[0].Groups[1].Value
+          Move-Item dist/Merit-Desktop-Windows.zip "dist/Merit-$version-Windows.zip"
+          Get-ChildItem dist
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Merit-Windows-build${{ github.run_number }}
+          path: dist/*.zip
+          if-no-files-found: error
+
   release:
     name: Publish release
-    needs: [apk, ipa]
+    needs: [apk, ipa, windows]
     # Publish the APK even if the iPhone build fails.
     if: ${{ always() && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
@@ -173,6 +227,7 @@ jobs:
           VERSION: ${{ needs.apk.outputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
           IPA_RESULT: ${{ needs.ipa.result }}
+          WINDOWS_RESULT: ${{ needs.windows.result }}
         run: |
           set -euo pipefail
           tag="v${VERSION}-build${RUN_NUMBER}"
@@ -180,8 +235,11 @@ jobs:
           if [[ "$IPA_RESULT" == "success" ]]; then
             notes+=$'\n\n'"iPhone: download the IPA below and install it with Sideloadly, AltStore or SideStore (it is unsigned, so a sideloading tool signs it with your Apple ID)."
           fi
+          if [[ "$WINDOWS_RESULT" == "success" ]]; then
+            notes+=$'\n\n'"Windows PC: download the Windows ZIP, extract it anywhere and run Merit.exe inside the folder."
+          fi
           shopt -s nullglob
-          files=(dist/*.apk dist/*.ipa)
+          files=(dist/*.apk dist/*.ipa dist/*.zip)
           ls -lh "${files[@]}"
           gh release create "$tag" "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \

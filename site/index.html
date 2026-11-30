@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merit · Your music. Glowing.</title>
+<meta name="description" content="Merit is a free music app for Android, iPhone and Windows with a glowing violet-and-cyan design, live backgrounds, custom themes and more.">
+<meta property="og:title" content="Merit · Your music. Glowing.">
+<meta property="og:description" content="A free music app for Android, iPhone and Windows with a glowing design, live backgrounds and custom themes.">
+<meta property="og:image" content="assets/trailer-poster.jpg">
+<meta name="theme-color" content="#0B0A1A">
+<link rel="icon" href="assets/favicon.png">
+<style>
+@font-face { font-family: "DM Sans"; src: url(assets/merit_sans_regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(assets/merit_sans_medium.ttf); font-weight: 500; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(assets/merit_sans_bold.ttf); font-weight: 700; font-display: swap; }
+:root {
+  --night: #0B0A1A; --violet: #8B5CF6; --lilac: #C4B5FD; --cyan: #22D3EE; --aqua: #67E8F9;
+  --ink: #F5F3FF; --muted: #B9B4D0; --glass: rgba(255,255,255,0.06); --edge: rgba(255,255,255,0.14);
+  --grad: linear-gradient(100deg, var(--lilac), var(--cyan));
+}
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: "DM Sans", system-ui, sans-serif; background: var(--night); color: var(--ink); line-height: 1.55; overflow-x: hidden; }
+a { color: inherit; }
+/* Drifting aurora behind the whole page */
+.aurora { position: fixed; inset: -20vmax; z-index: -1; pointer-events: none; filter: blur(80px); opacity: .75; }
+.aurora span { position: absolute; border-radius: 50%; animation: drift 26s ease-in-out infinite alternate; }
+.aurora .a { width: 55vmax; height: 55vmax; left: 5%; top: 0; background: radial-gradient(circle, rgba(139,92,246,.55), transparent 65%); }
+.aurora .b { width: 45vmax; height: 45vmax; right: 0; top: 20%; background: radial-gradient(circle, rgba(34,211,238,.35), transparent 65%); animation-duration: 32s; }
+.aurora .c { width: 50vmax; height: 50vmax; left: 25%; bottom: 0; background: radial-gradient(circle, rgba(103,232,249,.22), transparent 65%); animation-duration: 38s; }
+@keyframes drift { to { transform: translate(6vmax, 4vmax) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .aurora span { animation: none; } }
+.wrap { width: min(1120px, 92vw); margin: 0 auto; }
+nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(18px); background: rgba(11,10,26,.55); border-bottom: 1px solid var(--edge); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
+.brand img { width: 32px; height: 32px; border-radius: 9px; }
+nav .links { display: flex; gap: 22px; font-weight: 500; color: var(--muted); }
+nav .links a { text-decoration: none; } nav .links a:hover { color: var(--ink); }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 72px 0 40px; }
+.hero h1 { font-size: clamp(44px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.02em; }
+.hero p.lead { font-size: 20px; color: var(--muted); margin: 22px 0 30px; max-width: 520px; }
+.eyebrow { color: var(--aqua); font-weight: 700; letter-spacing: .14em; font-size: 13px; text-transform: uppercase; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: transform .15s ease, box-shadow .2s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn.primary { background: var(--grad); color: var(--night); box-shadow: 0 10px 40px -10px rgba(139,92,246,.8); }
+.btn.glass { background: var(--glass); border: 1px solid var(--edge); }
+.btn svg { width: 20px; height: 20px; }
+.btn small { font-weight: 500; opacity: .75; }
+.phones { position: relative; height: 560px; }
+.phones img { position: absolute; width: 250px; border-radius: 36px; filter: drop-shadow(0 30px 50px rgba(0,0,0,.5)) drop-shadow(0 0 40px rgba(139,92,246,.35)); }
+.phones .p1 { left: 8%; top: 40px; transform: rotate(-7deg); }
+.phones .p2 { right: 4%; top: 0; transform: rotate(6deg); }
+section { padding: 70px 0; }
+h2 { font-size: clamp(32px, 4.5vw, 48px); letter-spacing: -0.01em; margin-bottom: 14px; }
+.sub { color: var(--muted); font-size: 18px; max-width: 640px; margin-bottom: 36px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { background: var(--glass); border: 1px solid var(--edge); border-radius: 24px; padding: 24px; position: relative; overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 50%; background: linear-gradient(rgba(255,255,255,.07), transparent); pointer-events: none; }
+.card .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: var(--night); margin-bottom: 16px; font-size: 22px; }
+.card h3 { font-size: 20px; margin-bottom: 6px; }
+.card p { color: var(--muted); }
+.video { border-radius: 28px; overflow: hidden; border: 1px solid var(--edge); box-shadow: 0 30px 80px -20px rgba(139,92,246,.5); background: #000; }
+.video video { display: block; width: 100%; height: auto; }
+.dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.dl .card { display: flex; flex-direction: column; gap: 10px; }
+.dl .card h3 { font-size: 24px; }
+.dl ol { color: var(--muted); padding-left: 20px; flex: 1; }
+.dl .btn { justify-content: center; margin-top: 8px; }
+.ver { color: var(--aqua); font-weight: 500; font-size: 14px; min-height: 1.2em; }
+.faq details { background: var(--glass); border: 1px solid var(--edge); border-radius: 18px; padding: 18px 22px; margin-bottom: 12px; }
+.faq summary { cursor: pointer; font-weight: 700; font-size: 18px; }
+.faq details p { color: var(--muted); margin-top: 10px; }
+footer { border-top: 1px solid var(--edge); padding: 36px 0 50px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; padding-top: 40px; text-align: left; }
+  .phones { height: 430px; } .phones img { width: 190px; }
+  .grid, .dl { grid-template-columns: 1fr; }
+  nav .links { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">Merit</a>
+    <div class="links"><a href="#features">Features</a><a href="#trailer">Trailer</a><a href="#download">Download</a><a href="#faq">FAQ</a></div>
+    <a class="btn primary" href="#download" style="padding:10px 18px">Get Merit</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <div class="eyebrow">Free · Android · iPhone · Windows</div>
+    <h1>Your music.<br><span class="grad">Glowing.</span></h1>
+    <p class="lead">Merit is a music app with a look of its own: violet and cyan light, glass controls, live backgrounds and themes you design yourself. No ads, background play and downloads included.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#download">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v11.2l4.6-4.6 1.4 1.4-7 7-7-7 1.4-1.4 4.6 4.6V3h2zM5 19h14v2H5z"/></svg>
+        Download free
+      </a>
+      <a class="btn glass" href="#trailer">Watch the trailer</a>
+    </div>
+  </div>
+  <div class="phones">
+    <img class="p1" src="assets/home.webp" alt="Merit Home screen with the Merit Mix card">
+    <img class="p2" src="assets/player1.webp" alt="Merit now playing screen with the glowing play button">
+  </div>
+</header>
+
+<section id="features" class="wrap">
+  <div class="eyebrow">Features</div>
+  <h2>Made to feel <span class="grad">different</span></h2>
+  <p class="sub">Everything you expect from a music app, plus the things that make Merit yours.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">✦</div><h3>A player that glows</h3><p>A glowing play orb, glass controls, and Spotlight or Vinyl looks for your album art.</p></div>
+    <div class="card"><div class="ic">◐</div><h3>Live backgrounds</h3><p>Aurora, Starfield and Waves move behind your music. Or use any photo from your phone.</p></div>
+    <div class="card"><div class="ic">❖</div><h3>Your own theme</h3><p>Nine presets or your own colours with sliders and hex codes, previewed live.</p></div>
+    <div class="card"><div class="ic">★</div><h3>Merit Recap</h3><p>Your year in music as a story: top songs, artists, albums and minutes listened.</p></div>
+    <div class="card"><div class="ic">⤓</div><h3>Save songs and clips</h3><p>Save a whole song or just your favourite part as M4A, MP4 or WAV on Android.</p></div>
+    <div class="card"><div class="ic">≋</div><h3>27 EQ presets</h3><p>Bass, vocals, car, late night, lo-fi and more, or tune your own profile.</p></div>
+  </div>
+</section>
+
+<section id="trailer" class="wrap">
+  <div class="eyebrow">Trailer</div>
+  <h2>See it in <span class="grad">motion</span></h2>
+  <div class="video"><video controls preload="none" poster="assets/trailer-poster.jpg" playsinline><source src="assets/trailer.mp4" type="video/mp4"></video></div>
+</section>
+
+<section id="download" class="wrap">
+  <div class="eyebrow">Download</div>
+  <h2>Get Merit <span class="grad">free</span></h2>
+  <p class="sub">Pick your device. New versions install over old ones and keep your library.</p>
+  <div class="dl">
+    <div class="card">
+      <h3>Android</h3>
+      <div class="ver" data-ver></div>
+      <ol><li>Download the APK on your phone.</li><li>Open it and allow installing from your browser if asked.</li><li>Tap Install.</li></ol>
+      <a class="btn primary" data-asset=".apk" href="https://github.com/yossi24266-ai/Merit/releases/latest">Download APK</a>
+    </div>
+    <div class="card">
+      <h3>iPhone</h3>
+      <div class="ver" data-ver></div>
+      <ol><li>Download the IPA.</li><li>Install it with Sideloadly on your computer, or AltStore or SideStore.</li><li>With a free Apple ID, refresh it every 7 days.</li></ol>
+      <a class="btn primary" data-asset=".ipa" href="https://github.com/yossi24266-ai/Merit/releases/latest">Download IPA</a>
+    </div>
+    <div class="card">
+      <h3>Windows</h3>
+      <div class="ver" data-ver></div>
+      <ol><li>Download the ZIP.</li><li>Extract it anywhere, such as your Documents folder.</li><li>Open the folder and run Merit.exe.</li></ol>
+      <a class="btn primary" data-asset="-Windows.zip" href="https://github.com/yossi24266-ai/Merit/releases/latest">Download for Windows</a>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="wrap faq">
+  <div class="eyebrow">FAQ</div>
+  <h2>Questions</h2>
+  <details><summary>Is Merit free?</summary><p>Yes. Merit is free, has no ads and is open source under the GPL-3.0 licence.</p></details>
+  <details><summary>Do I need an account?</summary><p>No. You can listen without signing in. Signing in brings your playlists, likes and history, and lets you upload your own songs to your library.</p></details>
+  <details><summary>Can I add my own songs?</summary><p>Yes. Open Library › Uploaded and tap the upload button to add your own music files. They show up on all your devices.</p></details>
+  <details><summary>Why does iPhone need Sideloadly or AltStore?</summary><p>Merit isn't on the App Store, so the IPA is signed on your own device with your Apple ID using one of these free tools.</p></details>
+  <details><summary>Windows says the app is from an unknown publisher</summary><p>Merit isn't code-signed yet. Click "More info" and then "Run anyway".</p></details>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Merit · Made by Yossi · Free and open source (GPL-3.0), built on Metrolist</div>
+    <div><a href="https://github.com/yossi24266-ai/Merit">GitHub</a> · Not affiliated with Google</div>
+  </div>
+</footer>
+
+<script>
+// Point each download button straight at the newest release file, and show its version.
+(async () => {
+  try {
+    const res = await fetch("https://api.github.com/repos/yossi24266-ai/Merit/releases?per_page=10");
+    if (!res.ok) return;
+    const releases = (await res.json()).filter(r => !r.draft && !r.prerelease);
+    document.querySelectorAll("[data-asset]").forEach(btn => {
+      const suffix = btn.dataset.asset;
+      for (const release of releases) {
+        const asset = release.assets.find(a => a.name.endsWith(suffix) && a.state === "uploaded");
+        if (asset) {
+          btn.href = asset.browser_download_url;
+          const ver = btn.closest(".card").querySelector("[data-ver]");
+          if (ver) ver.textContent = release.name || release.tag_name;
+          break;
+        }
+      }
+    });
+  } catch (e) { /* Buttons keep pointing at the releases page. */ }
+})();
+</script>
+</body>
+</html>

@@ -5803,8 +5803,10 @@
     <string name="merit_mix_subtitle">A fresh shuffle of everything on your Home</string>
     <!-- Merit: save a song as a file. -->
     <string name="merit_save_as_file">Save as file</string>
-    <string name="merit_save_as_file_desc">Save a copy as M4A, MP4, WAV or the original file</string>
+    <string name="merit_save_as_file_desc">Save the song, or just part of it, as M4A, MP4, WAV or the original file</string>
     <string name="merit_save_as_title">Save as</string>
+    <string name="merit_save_part">Save only part of the song</string>
+    <string name="merit_save_part_range">%1$s to %2$s (%3$s)</string>
     <string name="merit_format_m4a">M4A (AAC)</string>
     <string name="merit_format_m4a_desc">High quality, plays almost everywhere</string>
     <string name="merit_format_mp4">MP4 (AAC)</string>

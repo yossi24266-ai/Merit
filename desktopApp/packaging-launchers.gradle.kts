@@ -13,9 +13,9 @@ tasks.register("createAppImageLocal") {
 
     val toolsDir = rootProject.file("tools")
     val appImageTool = rootProject.file("tools/appimagetool.AppImage")
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
-    val appDir = file("${layout.buildDirectory.get()}/appimage/Metrolist.AppDir")
-    val outFile = rootProject.file("dist/Metrolist.AppImage")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Merit")
+    val appDir = file("${layout.buildDirectory.get()}/appimage/Merit.AppDir")
+    val outFile = rootProject.file("dist/Merit.AppImage")
 
     doFirst {
         toolsDir.mkdirs()
@@ -39,17 +39,17 @@ tasks.register("createAppImageLocal") {
             .forEach { source -> File(appDir, source.relativeTo(packageAppDir).path).setExecutable(true, false) }
 
         // Compose desktop files can omit the AudioVideo category.
-        val desktopFile = file("${appDir.absolutePath}/Metrolist.desktop")
+        val desktopFile = file("${appDir.absolutePath}/Merit.desktop")
         desktopFile.parentFile.mkdirs()
         desktopFile.writeText(
             """
 [Desktop Entry]
 Type=Application
-Name=Metrolist
-Exec=Metrolist %u
-Icon=Metrolist
-StartupWMClass=Metrolist
-Comment=Metrolist music client
+Name=Merit
+Exec=Merit %u
+Icon=Merit
+StartupWMClass=Merit
+Comment=Merit music client
 Categories=AudioVideo;Player;
 Terminal=false
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
@@ -60,7 +60,7 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
         rootProject.file("scripts/linux-appimage-apprun.sh").copyTo(appRunFile, overwrite = true)
         appRunFile.setExecutable(true, false)
 
-        val appIconFile = file("${appDir.absolutePath}/Metrolist.png")
+        val appIconFile = file("${appDir.absolutePath}/Merit.png")
         val sourceIcon = file("src/desktopMain/resources/logo.png")
         if (!sourceIcon.exists()) {
             throw GradleException("Missing AppImage icon source at ${sourceIcon.absolutePath}")
@@ -100,17 +100,17 @@ tasks.register("patchLinuxLauncher") {
     notCompatibleWithConfigurationCache("File operations are not cached.")
     mustRunAfter(tasks.matching { it.name == "createReleaseDistributable" || it.name == "packageReleaseAppImage" })
 
-    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Metrolist")
+    val packageAppDir = file("${layout.buildDirectory.get()}/compose/binaries/main-release/app/Merit")
     val linkedRuntimeDirectory = layout.buildDirectory.dir("compose/tmp/main-release/runtime")
     dependsOn("createReleaseRuntimeImage")
 
     doLast {
         val binDir = packageAppDir.resolve("bin")
-        val launcher = binDir.resolve("Metrolist")
-        val realBinary = binDir.resolve("Metrolist.bin")
+        val launcher = binDir.resolve("Merit")
+        val realBinary = binDir.resolve("Merit.bin")
         val libAppDir = packageAppDir.resolve("lib/app")
-        val cfgFile = libAppDir.resolve("Metrolist.cfg")
-        val newCfgFile = binDir.resolve("Metrolist.bin.cfg")
+        val cfgFile = libAppDir.resolve("Merit.cfg")
+        val newCfgFile = binDir.resolve("Merit.bin.cfg")
 
         fun patchCfgFile(file: File) {
             if (!file.exists()) return
@@ -155,10 +155,10 @@ tasks.register("patchLinuxLauncher") {
         if (cfgFile.exists()) {
             patchCfgFile(cfgFile)
             cfgFile.copyTo(newCfgFile, overwrite = true)
-            cfgFile.copyTo(libAppDir.resolve("Metrolist.bin.cfg"), overwrite = true)
+            cfgFile.copyTo(libAppDir.resolve("Merit.bin.cfg"), overwrite = true)
         } else {
             patchCfgFile(newCfgFile)
-            patchCfgFile(libAppDir.resolve("Metrolist.bin.cfg"))
+            patchCfgFile(libAppDir.resolve("Merit.bin.cfg"))
         }
 
         // Write the wrapper script
@@ -257,7 +257,7 @@ export METROLIST_JVM_ERROR_FILE
 
 # ── Launch ───────────────────────────────────────────────────────────────────
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-exec "$DIR/Metrolist.bin" "$@"
+exec "$DIR/Merit.bin" "$@"
                 """.trimIndent(),
         )
         launcher.setExecutable(true, false)
@@ -292,12 +292,12 @@ fun registerWindowsPortableArchive(
                         "version" to manifestVersion,
                         "platform" to "windows",
                         "architecture" to "x86_64",
-                        "launcher" to "Metrolist.exe",
+                        "launcher" to "Merit.exe",
                     )
                 output.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(manifest)) + "\n")
             }
         }
-    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Metrolist")
+    val appDir = layout.buildDirectory.dir("compose/binaries/$appDirectory/app/Merit")
     tasks.register<Zip>(taskName) {
         group = "distribution"
         description = "Assembles the $buildType portable Windows ZIP."
@@ -326,7 +326,7 @@ fun registerWindowsPortableArchive(
                 throw GradleException("$taskName can only run on Windows")
             }
             val directory = appDir.get().asFile
-            if (!directory.isDirectory || !directory.resolve("Metrolist.exe").isFile) {
+            if (!directory.isDirectory || !directory.resolve("Merit.exe").isFile) {
                 throw GradleException("Windows application directory is incomplete at ${directory.absolutePath}")
             }
             val requiredLoginHelperResources =
@@ -355,7 +355,7 @@ registerWindowsPortableArchive(
     buildType = "Release",
     distributableTask = "createReleaseDistributable",
     appDirectory = "main-release",
-    archiveName = "Metrolist-Desktop-Windows.zip",
+    archiveName = "Merit-Desktop-Windows.zip",
 )
 
 registerWindowsPortableArchive(
@@ -363,5 +363,5 @@ registerWindowsPortableArchive(
     buildType = "Debug",
     distributableTask = "createDistributable",
     appDirectory = "main",
-    archiveName = "Metrolist-Desktop-Windows-Debug.zip",
+    archiveName = "Merit-Desktop-Windows-Debug.zip",
 )

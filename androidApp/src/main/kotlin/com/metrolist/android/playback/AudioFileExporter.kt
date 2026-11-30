@@ -34,6 +34,12 @@ enum class AudioExportFormat(
     WAV("wav"),
 }
 
+/** A part of a song to save, in microseconds from the start. */
+data class AudioExportRange(
+    val startUs: Long,
+    val endUs: Long,
+)
+
 class AudioExportFailedException(
     message: String,
 ) : Exception(message)
@@ -61,7 +67,11 @@ class AudioFileExporter(
         song: SongItem,
         format: AudioExportFormat,
         destination: Uri,
+        range: AudioExportRange? = null,
     ) = withContext(Dispatchers.IO) {
+        if (range != null && format == AudioExportFormat.ORIGINAL) {
+            throw AudioExportFailedException("A part of a song can't be saved in the original format")
+        }
         val workDir = File(context.cacheDir, "merit_export").apply { mkdirs() }
         val safeId = song.id.replace(Regex("[^A-Za-z0-9_-]"), "_") + "_" + System.nanoTime()
         val source = File(workDir, "$safeId.source")
@@ -80,13 +90,13 @@ class AudioFileExporter(
                     }
 
                     AudioExportFormat.WAV -> {
-                        val pcmFormat = decodeToPcm(source, pcm)
+                        val pcmFormat = decodeToPcm(source, pcm, range)
                         writeWav(pcm, pcmFormat, converted, song)
                         converted
                     }
 
                     AudioExportFormat.M4A, AudioExportFormat.MP4 -> {
-                        val pcmFormat = decodeToPcm(source, pcm)
+                        val pcmFormat = decodeToPcm(source, pcm, range)
                         encodeAac(pcm, pcmFormat, converted)
                         converted
                     }
@@ -120,10 +130,11 @@ class AudioFileExporter(
         val channels: Int,
     )
 
-    /** Decodes [source] to interleaved 16-bit little-endian PCM in [target]. */
+    /** Decodes [source], or only [range] of it, to interleaved 16-bit little-endian PCM in [target]. */
     private suspend fun decodeToPcm(
         source: File,
         target: File,
+        range: AudioExportRange? = null,
     ): PcmFormat {
         val extractor = MediaExtractor()
         var decoder: MediaCodec? = null
@@ -140,6 +151,7 @@ class AudioFileExporter(
             decoder = codec
             codec.configure(inputFormat, null, null, 0)
             codec.start()
+            if (range != null && range.startUs > 0) extractor.seekTo(range.startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
 
             var sampleRate = inputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
             var channels = inputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
@@ -155,7 +167,9 @@ class AudioFileExporter(
                         if (inIndex >= 0) {
                             val buffer = codec.getInputBuffer(inIndex)!!
                             val size = extractor.readSampleData(buffer, 0)
-                            if (size < 0) {
+                            // Stop reading a little after the end of the part being saved.
+                            val pastRange = range != null && size >= 0 && extractor.sampleTime > range.endUs + RANGE_READ_AHEAD_US
+                            if (size < 0 || pastRange) {
                                 codec.queueInputBuffer(inIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                                 inputDone = true
                             } else {
@@ -180,7 +194,8 @@ class AudioFileExporter(
                                 val buffer = codec.getOutputBuffer(outIndex)!!
                                 buffer.position(info.offset)
                                 buffer.limit(info.offset + info.size)
-                                out.write(if (floatPcm) floatToPcm16(buffer) else ByteArray(info.size).also { buffer.get(it) })
+                                val data = if (floatPcm) floatToPcm16(buffer) else ByteArray(info.size).also { buffer.get(it) }
+                                writeInRange(out, data, info.presentationTimeUs, sampleRate, channels, range)
                             }
                             codec.releaseOutputBuffer(outIndex, false)
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
@@ -195,6 +210,26 @@ class AudioFileExporter(
             runCatching { decoder?.release() }
             extractor.release()
         }
+    }
+
+    /** Writes the frames of [data] that fall inside [range], or all of them when there is no range. */
+    private fun writeInRange(
+        out: BufferedOutputStream,
+        data: ByteArray,
+        startUs: Long,
+        sampleRate: Int,
+        channels: Int,
+        range: AudioExportRange?,
+    ) {
+        if (range == null) {
+            out.write(data)
+            return
+        }
+        val bytesPerFrame = channels * 2
+        val frames = data.size / bytesPerFrame
+        val first = ((range.startUs - startUs) * sampleRate / 1_000_000L).coerceIn(0L, frames.toLong()).toInt()
+        val last = ((range.endUs - startUs) * sampleRate / 1_000_000L).coerceIn(first.toLong(), frames.toLong()).toInt()
+        if (last > first) out.write(data, first * bytesPerFrame, (last - first) * bytesPerFrame)
     }
 
     private fun floatToPcm16(buffer: ByteBuffer): ByteArray {
@@ -394,6 +429,7 @@ class AudioFileExporter(
 
     private companion object {
         const val TIMEOUT_US = 10_000L
+        const val RANGE_READ_AHEAD_US = 500_000L
         const val AAC_BIT_RATE = 256_000
         const val PCM_CHUNK_BYTES = 16 * 1024
     }

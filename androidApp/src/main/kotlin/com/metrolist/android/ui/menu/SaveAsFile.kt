@@ -63,6 +63,16 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.draw.alpha
+import com.metrolist.android.playback.AudioExportRange
+import com.metrolist.shared.generated.resources.merit_save_part
+import com.metrolist.shared.generated.resources.merit_save_part_range
+import com.metrolist.shared.utils.formatDuration
 
 /**
  * "Save as file": asks for a format, lets the user pick where to save, then exports the song in the
@@ -81,13 +91,24 @@ internal fun rememberSaveAsFile(
     var showPicker by remember(song?.id) { mutableStateOf(false) }
     // Saveable so the choice survives the activity being recreated while the file picker is open.
     var pendingFormat by rememberSaveable(song?.id) { mutableStateOf<AudioExportFormat?>(null) }
+    // The part of the song to save, in milliseconds; a negative start means the whole song.
+    var pendingStartMs by rememberSaveable(song?.id) { mutableLongStateOf(-1L) }
+    var pendingEndMs by rememberSaveable(song?.id) { mutableLongStateOf(-1L) }
 
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             val format = pendingFormat
+            val range =
+                if (pendingStartMs >= 0 && pendingEndMs > pendingStartMs) {
+                    AudioExportRange(pendingStartMs * 1000, pendingEndMs * 1000)
+                } else {
+                    null
+                }
             pendingFormat = null
+            pendingStartMs = -1L
+            pendingEndMs = -1L
             if (song != null && uri != null && format != null) {
-                applicationScope.launch { runExport(context.applicationContext, exporter, song, format, uri) }
+                applicationScope.launch { runExport(context.applicationContext, exporter, song, format, uri, range) }
             }
             onFinished()
         }
@@ -95,13 +116,16 @@ internal fun rememberSaveAsFile(
     if (song == null || song.isLocal || song.id.startsWith("local_")) return null
     if (showPicker) {
         SaveAsFormatDialog(
+            durationMs = song.duration?.takeIf { it > 0 }?.times(1000),
             onDismiss = { showPicker = false },
-            onConfirm = { format ->
+            onConfirm = { format, partMs ->
                 showPicker = false
                 pendingFormat = format
+                pendingStartMs = partMs?.start ?: -1L
+                pendingEndMs = partMs?.endInclusive ?: -1L
                 scope.launch {
                     val extension = format.extension ?: exporter.originalExtension(song)
-                    launcher.launch(exportFileName(song, extension))
+                    launcher.launch(exportFileName(song, extension, partMs))
                 }
             },
         )
@@ -115,12 +139,13 @@ private suspend fun runExport(
     song: SongItem,
     format: AudioExportFormat,
     uri: Uri,
+    range: AudioExportRange?,
 ) {
     val title = song.title
     val startMessage = if (exporter.needsDownload(song)) Res.string.merit_save_downloading else Res.string.merit_save_preparing
     toast(context, getString(startMessage, title))
     try {
-        exporter.export(song, format, uri)
+        exporter.export(song, format, uri, range)
         toast(context, getString(Res.string.merit_save_done, title))
     } catch (error: CancellationException) {
         throw error
@@ -140,11 +165,19 @@ private suspend fun toast(
 private fun exportFileName(
     song: SongItem,
     extension: String,
+    partMs: LongRange? = null,
 ): String {
     val artist = song.artists.joinToString(", ") { it.name }
-    val base = if (artist.isBlank()) song.title else "$artist - ${song.title}"
+    val whole = if (artist.isBlank()) song.title else "$artist - ${song.title}"
+    val base = if (partMs == null) whole else "$whole (${clipLabel(partMs.first)}-${clipLabel(partMs.last)})"
     val safe = base.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trim().take(120).ifBlank { song.id }
     return "$safe.$extension"
+}
+
+/** "1m02s" style time for file names, which can't contain colons. */
+private fun clipLabel(ms: Long): String {
+    val seconds = ms / 1000
+    return "${seconds / 60}m${(seconds % 60).toString().padStart(2, '0')}s"
 }
 
 private data class FormatOption(
@@ -161,13 +194,17 @@ private val formatOptions =
         FormatOption(AudioExportFormat.ORIGINAL, Res.string.merit_format_original, Res.string.merit_format_original_desc),
     )
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun SaveAsFormatDialog(
+    durationMs: Long?,
     onDismiss: () -> Unit,
-    onConfirm: (AudioExportFormat) -> Unit,
+    onConfirm: (AudioExportFormat, LongRange?) -> Unit,
 ) {
     var selected by remember { mutableStateOf(AudioExportFormat.M4A) }
+    var partOnly by remember { mutableStateOf(false) }
+    val totalMs = durationMs?.toFloat() ?: 0f
+    var part by remember { mutableStateOf(0f..minOf(totalMs, 30_000f)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.merit_save_as_title)) },
@@ -175,16 +212,19 @@ private fun SaveAsFormatDialog(
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 formatOptions.forEach { option ->
                     val isSelected = selected == option.format
+                    // A part of a song has to be re-encoded, so the untouched original isn't offered.
+                    val enabled = !(partOnly && option.format == AudioExportFormat.ORIGINAL)
                     Row(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(16.dp))
-                                .selectable(selected = isSelected, role = Role.RadioButton) { selected = option.format }
+                                .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton) { selected = option.format }
+                                .alpha(if (enabled) 1f else 0.4f)
                                 .padding(vertical = 6.dp, horizontal = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = isSelected, onClick = null)
+                        RadioButton(selected = isSelected, onClick = null, enabled = enabled)
                         Column(Modifier.padding(start = 12.dp)) {
                             Text(stringResource(option.title), style = MaterialTheme.typography.titleSmall)
                             Text(
@@ -195,10 +235,56 @@ private fun SaveAsFormatDialog(
                         }
                     }
                 }
+                if (totalMs >= 2_000f) {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .toggleable(value = partOnly, role = Role.Switch) { checked ->
+                                    partOnly = checked
+                                    if (checked && selected == AudioExportFormat.ORIGINAL) selected = AudioExportFormat.M4A
+                                }.padding(vertical = 6.dp, horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(Res.string.merit_save_part),
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = partOnly, onCheckedChange = null)
+                    }
+                    if (partOnly) {
+                        RangeSlider(
+                            value = part,
+                            onValueChange = { range ->
+                                // Keep at least one second between the two handles.
+                                part = if (range.endInclusive - range.start < 1_000f) part else range
+                            },
+                            valueRange = 0f..totalMs,
+                        )
+                        Text(
+                            stringResource(
+                                Res.string.merit_save_part_range,
+                                formatDuration(part.start.toLong()),
+                                formatDuration(part.endInclusive.toLong()),
+                                formatDuration((part.endInclusive - part.start).toLong()),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(selected) }, shapes = ButtonDefaults.shapes()) {
+            TextButton(
+                onClick = {
+                    onConfirm(selected, if (partOnly) part.start.toLong()..part.endInclusive.toLong() else null)
+                },
+                shapes = ButtonDefaults.shapes(),
+            ) {
                 Text(stringResource(Res.string.save))
             }
         },
