@@ -117,6 +117,20 @@ jobs:
           cache-scope: merit-ios
           persist-configuration-cache: 'false'
 
+      - name: Link the Kotlin framework
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The free macOS runner has 7 GB of memory. Link the release framework on its own, before
+          # Xcode starts, with most of that memory, one worker and no other Gradle work running.
+          # Xcode's Gradle step then finds the framework up to date.
+          props="${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
+          mkdir -p "$(dirname "$props")"
+          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> "$props"
+          ./gradlew :shared:linkReleaseFrameworkIosArm64 \
+            --no-configuration-cache --no-scan --stacktrace --max-workers=1
+          ./gradlew --stop
+
       - name: Build unsigned IPA
         shell: bash
         run: |
