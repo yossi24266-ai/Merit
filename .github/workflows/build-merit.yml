@@ -167,6 +167,26 @@ jobs:
           path: dist/*.ipa
           if-no-files-found: error
 
+      - name: Add the IPA to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^appVersion=//p' gradle.properties)
+          tag="v${version}+${RUN_NUMBER}"
+          # The release job publishes the APK; wait for it if it hasn't finished yet.
+          for _ in $(seq 1 60); do
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              gh release upload "$tag" dist/*.ipa --repo "$GITHUB_REPOSITORY" --clobber
+              exit 0
+            fi
+            sleep 60
+          done
+          echo "Release $tag was not published; the IPA is still attached to this run as an artifact."
+          exit 1
+
   windows:
     name: Merit for Windows
     runs-on: windows-latest
@@ -223,8 +243,9 @@ jobs:
 
   release:
     name: Publish release
-    needs: [apk, ipa, windows]
-    # Publish the APK even if the iPhone build fails.
+    # The iPhone build can take hours on GitHub's Macs, so the release goes out without waiting for it;
+    # the iPhone job adds its IPA to this release when it finishes.
+    needs: [apk, windows]
     if: ${{ always() && needs.apk.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
@@ -240,16 +261,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.apk.outputs.version }}
           RUN_NUMBER: ${{ github.run_number }}
-          IPA_RESULT: ${{ needs.ipa.result }}
           WINDOWS_RESULT: ${{ needs.windows.result }}
         run: |
           set -euo pipefail
           # Build metadata (+N) keeps every run unique while the version stays a stable release for the in-app updater.
           tag="v${VERSION}+${RUN_NUMBER}"
           notes="Android: download the APK below and open it on your phone to install or update Merit."
-          if [[ "$IPA_RESULT" == "success" ]]; then
-            notes+=$'\n\n'"iPhone: download the IPA below and install it with Sideloadly, AltStore or SideStore (it is unsigned, so a sideloading tool signs it with your Apple ID)."
-          fi
+          notes+=$'\n\n'"iPhone: download the IPA below and install it with Sideloadly, AltStore or SideStore (it is unsigned, so a sideloading tool signs it with your Apple ID). The iPhone build takes longer, so the IPA can appear here a while after the other files."
           if [[ "$WINDOWS_RESULT" == "success" ]]; then
             notes+=$'\n\n'"Windows PC: download the Windows ZIP, extract it anywhere and run Merit.exe inside the folder."
           fi
