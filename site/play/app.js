@@ -571,7 +571,7 @@ function toggleFollow(a) {
 }
 async function share(t) {
   if (!t) return;
-  const url = `${location.origin}/play/#/song/${t.id}`;
+  const url = `${location.origin}${location.pathname}#/song/${t.id}`;
   try {
     if (navigator.share) await navigator.share({ title: `${t.title} · ${t.artist}`, url });
     else { await navigator.clipboard.writeText(url); toast("Link copied"); }
