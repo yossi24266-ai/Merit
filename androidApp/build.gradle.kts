@@ -264,7 +264,7 @@ android {
         applicationId = "com.merit.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 163
+        versionCode = 170
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -477,6 +477,7 @@ dependencies {
     implementation(libs.media3.common)
     implementation(libs.media3.exoplayer)
     implementation(project(":opusDecoder"))
+    implementation(project(":audioStretch"))
     implementation(libs.media3.inspector)
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.session)

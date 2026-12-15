@@ -5026,6 +5026,33 @@
     <string name="varispeed">Varispeed</string>
     <!-- Translators: Supporting text beneath the varispeed option in the settings. -->
     <string name="varispeed_description">Link pitch to playback speed for tape-style speedup and slowdown</string>
+    <!-- Translators: Heading above one-tap speed and pitch styles in the tempo and pitch controls. -->
+    <string name="tempo_pitch_styles">Styles</string>
+    <!-- Translators: Style that plays at normal speed and pitch. -->
+    <string name="tempo_pitch_style_normal">Normal</string>
+    <!-- Translators: Style that plays slower and deeper, as in "slowed" song edits. -->
+    <string name="tempo_pitch_style_slowed">Slowed</string>
+    <!-- Translators: Music style name: much slower and deeper (opposite of nightcore). -->
+    <string name="tempo_pitch_style_daycore">Daycore</string>
+    <!-- Translators: Style that plays faster and higher, as in "sped up" song edits. -->
+    <string name="tempo_pitch_style_sped_up">Sped up</string>
+    <!-- Translators: Music style name: much faster and higher. -->
+    <string name="tempo_pitch_style_nightcore">Nightcore</string>
+    <!-- Translators: Style that plays slower in the original key, for learning a song. -->
+    <string name="tempo_pitch_style_practice">Practice</string>
+    <string name="tempo_pitch_link">Link pitch to speed</string>
+    <!-- Translators: Supporting text for the switch that links pitch to playback speed. -->
+    <string name="tempo_pitch_link_description">Like a record: faster sounds higher, slower sounds deeper</string>
+    <!-- Translators: Shown while pitch is linked to speed. %1$s is the resulting pitch change in semitones, such as +2.00. -->
+    <string name="tempo_pitch_linked_pitch">Pitch follows speed (%1$s semitones)</string>
+    <!-- Translators: Heading above sound quality options for speed and pitch changes. -->
+    <string name="tempo_pitch_sound">Sound</string>
+    <string name="stretch_best_quality">Best quality</string>
+    <!-- Translators: Supporting text for the best quality option for speed and pitch changes. -->
+    <string name="stretch_best_quality_description">Clearer, smoother speed and pitch changes. Uses a little more battery</string>
+    <string name="stretch_natural_voices">Keep voices natural</string>
+    <!-- Translators: Supporting text for the option that preserves the character of voices when pitch changes. -->
+    <string name="stretch_natural_voices_description">Stops singers sounding like chipmunks or giants when you change the pitch</string>
     <!-- Translators: Option label for using Android AudioTrack hardware processing in the settings. -->
     <string name="audio_track_playback_params">Hardware audio processing</string>
     <!-- Translators: Supporting text beneath the hardware audio processing option in the settings. -->

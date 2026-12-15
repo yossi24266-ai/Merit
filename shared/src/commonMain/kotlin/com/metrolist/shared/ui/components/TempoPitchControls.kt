@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
@@ -55,13 +59,28 @@ import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.playback_speed_value
 import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.save
+import com.metrolist.shared.generated.resources.stretch_best_quality
+import com.metrolist.shared.generated.resources.stretch_best_quality_description
+import com.metrolist.shared.generated.resources.stretch_natural_voices
+import com.metrolist.shared.generated.resources.stretch_natural_voices_description
 import com.metrolist.shared.generated.resources.tempo_pitch_decrease
 import com.metrolist.shared.generated.resources.tempo_pitch_delete_preset
 import com.metrolist.shared.generated.resources.tempo_pitch_increase
 import com.metrolist.shared.generated.resources.tempo_pitch_input_range
+import com.metrolist.shared.generated.resources.tempo_pitch_link
+import com.metrolist.shared.generated.resources.tempo_pitch_link_description
+import com.metrolist.shared.generated.resources.tempo_pitch_linked_pitch
 import com.metrolist.shared.generated.resources.tempo_pitch_preset_name
 import com.metrolist.shared.generated.resources.tempo_pitch_presets
 import com.metrolist.shared.generated.resources.tempo_pitch_save_preset
+import com.metrolist.shared.generated.resources.tempo_pitch_sound
+import com.metrolist.shared.generated.resources.tempo_pitch_style_daycore
+import com.metrolist.shared.generated.resources.tempo_pitch_style_nightcore
+import com.metrolist.shared.generated.resources.tempo_pitch_style_normal
+import com.metrolist.shared.generated.resources.tempo_pitch_style_practice
+import com.metrolist.shared.generated.resources.tempo_pitch_style_slowed
+import com.metrolist.shared.generated.resources.tempo_pitch_style_sped_up
+import com.metrolist.shared.generated.resources.tempo_pitch_styles
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.SliderDetents
@@ -75,7 +94,9 @@ import com.metrolist.shared.utils.parseTempoPitchInput
 import com.metrolist.shared.utils.playbackPitchToSemitones
 import com.metrolist.shared.utils.semitonesToPlaybackPitch
 import com.metrolist.shared.utils.stepTempoPitchValue
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -86,6 +107,7 @@ fun TempoPitchControls(
     onPitchChange: ((Float) -> Unit)?,
     speedEnabled: Boolean = true,
     varispeed: Boolean = false,
+    showSoundOptions: Boolean = false,
     onDone: () -> Unit,
 ) {
     val speedLabel = stringResource(Res.string.playback_speed)
@@ -150,6 +172,43 @@ fun TempoPitchControls(
         )
     }
     Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text(stringResource(Res.string.tempo_pitch_styles), style = MaterialTheme.typography.titleSmall)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BuiltInTempoStyle.entries.forEach { style ->
+                val pitchOk = onPitchChange != null || style.pitch == 1f
+                FilterChip(
+                    selected = abs(speed - style.speed) < 0.005f && abs(pitch - style.pitch) < 0.005f,
+                    onClick = {
+                        // A style that keeps the original key can't be heard while pitch follows speed.
+                        if (varispeed && style.speed != style.pitch) Settings.shared.varispeed = false
+                        onSpeedChange(style.speed)
+                        onPitchChange?.invoke(style.pitch)
+                    },
+                    enabled = speedEnabled && pitchOk,
+                    label = { Text(stringResource(style.label)) },
+                )
+            }
+        }
+        if (onPitchChange != null && speedEnabled) {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.tempo_pitch_link))
+                    Text(
+                        stringResource(Res.string.tempo_pitch_link_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(checked = varispeed, onCheckedChange = { Settings.shared.varispeed = it })
+            }
+        }
         TempoPitchSlider(
             label = speedLabel,
             value = speed,
@@ -157,10 +216,18 @@ fun TempoPitchControls(
             valueText = stringResource(Res.string.playback_speed_value, formatPlaybackSpeed(speed)),
             range = 0.5f..2f,
             steps = 29,
+            step = 0.05f,
+            snap = 0.05f,
             enabled = speedEnabled,
             onValueChange = applySpeed,
         )
-        if (!varispeed && onPitchChange != null) {
+        if (linkPitchToSpeed) {
+            Text(
+                stringResource(Res.string.tempo_pitch_linked_pitch, formatPlaybackPitch(semitones)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (!varispeed && onPitchChange != null) {
             Spacer(Modifier.height(16.dp))
             TempoPitchSlider(
                 label = pitchLabel,
@@ -168,10 +235,25 @@ fun TempoPitchControls(
                 defaultValue = 0f,
                 valueText = formatPlaybackPitch(semitones),
                 range = -12f..12f,
-                steps = 479,
-                showTicks = false,
+                steps = 23,
+                step = 1f,
+                snap = 1f,
                 onValueChange = { onPitchChange(semitonesToPlaybackPitch(it)) },
             )
+        }
+        if (showSoundOptions) {
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(Res.string.tempo_pitch_sound), style = MaterialTheme.typography.titleSmall)
+            SoundOptionSwitch(
+                title = stringResource(Res.string.stretch_best_quality),
+                description = stringResource(Res.string.stretch_best_quality_description),
+                checked = Settings.shared.stretchBestQuality,
+            ) { Settings.shared.stretchBestQuality = it }
+            SoundOptionSwitch(
+                title = stringResource(Res.string.stretch_natural_voices),
+                description = stringResource(Res.string.stretch_natural_voices_description),
+                checked = Settings.shared.stretchNaturalVoices,
+            ) { Settings.shared.stretchNaturalVoices = it }
         }
         TextButton(modifier = Modifier.navigationPopupSource(), onClick = {
             presetName = ""
@@ -212,6 +294,36 @@ fun TempoPitchControls(
     }
 }
 
+private enum class BuiltInTempoStyle(
+    val label: StringResource,
+    val speed: Float,
+    val pitch: Float,
+) {
+    NORMAL(Res.string.tempo_pitch_style_normal, 1f, 1f),
+    SLOWED(Res.string.tempo_pitch_style_slowed, 0.85f, 0.85f),
+    DAYCORE(Res.string.tempo_pitch_style_daycore, 0.75f, 0.75f),
+    SPED_UP(Res.string.tempo_pitch_style_sped_up, 1.2f, 1.2f),
+    NIGHTCORE(Res.string.tempo_pitch_style_nightcore, 1.3f, 1.3f),
+    PRACTICE(Res.string.tempo_pitch_style_practice, 0.75f, 1f),
+}
+
+@Composable
+private fun SoundOptionSwitch(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
 @Composable
 private fun TempoPitchSlider(
     label: String,
@@ -220,6 +332,8 @@ private fun TempoPitchSlider(
     valueText: String,
     range: ClosedFloatingPointRange<Float>,
     steps: Int,
+    step: Float,
+    snap: Float,
     showTicks: Boolean = true,
     enabled: Boolean = true,
     onValueChange: (Float) -> Unit,
@@ -242,7 +356,7 @@ private fun TempoPitchSlider(
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(
-            onClick = { onValueChange(stepTempoPitchValue(value, -0.05f, range)) },
+            onClick = { onValueChange(stepTempoPitchValue(value, -step, range)) },
             enabled = enabled && value > range.start,
             shapes = IconButtonDefaults.shapes(),
         ) {
@@ -254,7 +368,7 @@ private fun TempoPitchSlider(
         Slider(
             state = sliderState,
             onValueChange = {
-                val snapped = (it * 20).roundToInt() / 20f
+                val snapped = (it / snap).roundToInt() * snap
                 if (detents.moved(snapped)) haptics.perform(HapticEvent.SEGMENT_TICK)
                 onValueChange(snapped)
             },
@@ -268,7 +382,7 @@ private fun TempoPitchSlider(
                 },
         )
         IconButton(
-            onClick = { onValueChange(stepTempoPitchValue(value, 0.05f, range)) },
+            onClick = { onValueChange(stepTempoPitchValue(value, step, range)) },
             enabled = enabled && value < range.endInclusive,
             shapes = IconButtonDefaults.shapes(),
         ) {

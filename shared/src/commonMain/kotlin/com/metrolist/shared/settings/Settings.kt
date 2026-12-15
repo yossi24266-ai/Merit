@@ -204,6 +204,8 @@ import com.metrolist.shared.constants.SongShareLinkKey
 import com.metrolist.shared.constants.SpeedDialArtworkRefreshTimesKey
 import com.metrolist.shared.constants.SpeedDialSurprisePinnedKey
 import com.metrolist.shared.constants.SponsorBlockEnabledKey
+import com.metrolist.shared.constants.StretchBestQualityKey
+import com.metrolist.shared.constants.StretchNaturalVoicesKey
 import com.metrolist.shared.constants.SupportPromptDismissedKey
 import com.metrolist.shared.constants.SupportPromptLaunchThresholdKey
 import com.metrolist.shared.constants.SupportPromptLaunchesKey
@@ -441,6 +443,8 @@ class Settings(
 
     var varispeed by preference(VarispeedKey, false)
     var audioTrackPlaybackParams by preference(AudioTrackPlaybackParamsKey, false)
+    var stretchBestQuality by preference(StretchBestQualityKey, true)
+    var stretchNaturalVoices by preference(StretchNaturalVoicesKey, true)
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")
     var equalizerCurrentProfileJson by preference(EqualizerCurrentProfileJsonKey, "")
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")

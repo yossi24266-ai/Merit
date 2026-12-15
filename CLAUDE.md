@@ -3,6 +3,8 @@
 > **Merit note:** The contribution rules below (PR process, AI disclosure, rejected features such as custom app
 > icons) are inherited project guidelines and do not restrict Merit's own design changes. Merit-specific code lives in `shared/.../ui/theme/MeritTheme.kt` and
 > `shared/.../ui/settings/CustomThemeSetting.kt`, and its APK is built by `.github/workflows/build-merit.yml`.
+> Speed and pitch on Android run through the `audioStretch` module (vendored Rubber Band v4.0.0 plus a sinc
+> resampler for linked pitch) via `androidApp/.../playback/StretchAudioProcessor.kt`; Sonic remains the fallback.
 
 Merit, made by Yossi, is a YouTube Music client for Android built on the Metrolist codebase (Android, desktop and iOS modules).
 

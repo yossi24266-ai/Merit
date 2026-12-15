@@ -220,6 +220,7 @@ fun PlayerMenu(
                                 onPitchChange = onPlaybackPitchChange,
                                 speedEnabled = !isInListenTogetherRoom,
                                 varispeed = Settings.shared.varispeed,
+                                showSoundOptions = true,
                                 onDone = onBack,
                             )
                         }
@@ -614,7 +615,7 @@ private fun PlaybackSpeedPage(
             fontWeight = FontWeight.Bold,
         )
 
-        TempoPitchControls(speed, pitch, onSpeedChange, onPitchChange, speedEnabled, varispeed, onDone = onBack)
+        TempoPitchControls(speed, pitch, onSpeedChange, onPitchChange, speedEnabled, varispeed, showSoundOptions = true, onDone = onBack)
     }
 }
 

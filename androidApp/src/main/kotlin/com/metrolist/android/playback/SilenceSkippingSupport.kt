@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
+import com.merit.stretch.StretchNative
 import com.metrolist.shared.playback.InstantSilenceDetector
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.instantSilenceSeekTarget
@@ -185,7 +186,12 @@ internal fun pitchSafeAudioSink(
     }
 }
 
-internal fun musicAudioProcessorChain(vararg processors: AudioProcessor): DefaultAudioSink.DefaultAudioProcessorChain =
+internal fun musicAudioProcessorChain(vararg processors: AudioProcessor): AudioProcessorChain {
+    val chain = defaultMusicAudioProcessorChain(*processors)
+    return if (StretchNative.isAvailable()) StretchAudioProcessorChain(chain, StretchAudioProcessor()) else chain
+}
+
+private fun defaultMusicAudioProcessorChain(vararg processors: AudioProcessor): DefaultAudioSink.DefaultAudioProcessorChain =
     DefaultAudioSink.DefaultAudioProcessorChain(
         arrayOf(*processors),
         SilenceSkippingAudioProcessor(
