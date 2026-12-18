@@ -663,6 +663,7 @@ class ExoPlaybackPlayer(
     private var liveSessionAccumulatedMs = 0L
 
     private var sleepTimerGain = 1f
+    private var djDuckGain = 1f
     private var transitionGain = 1f
     private var nextTransitionGain = 0f
 
@@ -1239,6 +1240,11 @@ class ExoPlaybackPlayer(
 
     override fun setSleepTimerGain(gain: Float) {
         sleepTimerGain = gain.coerceIn(0f, 1f)
+        applyPlaybackGains()
+    }
+
+    override fun setDjDuckGain(gain: Float) {
+        djDuckGain = gain.coerceIn(0f, 1f)
         applyPlaybackGains()
     }
 
@@ -2176,14 +2182,14 @@ class ExoPlaybackPlayer(
         exo.volume =
             playbackOutputGain(
                 effectivePlaybackVolume(_volume.value, audioOutputEnabled),
-                sleepTimerGain,
+                sleepTimerGain * djDuckGain,
                 transitionGain,
             )
         nextPlayer?.let { player ->
             player.volume =
                 playbackOutputGain(
                     effectivePlaybackVolume(_volume.value, audioOutputEnabled),
-                    sleepTimerGain,
+                    sleepTimerGain * djDuckGain,
                     nextTransitionGain,
                 )
         }

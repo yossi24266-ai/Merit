@@ -101,6 +101,8 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "varispeed",
                         "audioTrackPlaybackParams",
                         "meritDj",
+                        "meritDjStyle",
+                        "meritDjFrequency",
                     )
                 }
 

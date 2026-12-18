@@ -546,7 +546,7 @@ class MusicService :
                 sabrPlaybackCache = audioCacheManager.sabrPlaybackCache,
             )
         restorePlaybackParameters()
-        meritDj = MeritDj(this, serviceScope, player).also { it.start() }
+        meritDj = MeritDj(this, serviceScope, player, database).also { it.start() }
         queueCoordinator =
             AndroidQueueCoordinator(
                 context = this,

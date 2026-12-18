@@ -5108,13 +5108,53 @@
     <string name="shake_to_skip_description">Shake your phone twice to play the next song</string>
     <!-- Translators: Merit DJ, a voice that talks between songs like a radio host. -->
     <string name="merit_dj">Merit DJ</string>
-    <string name="merit_dj_description">Every few songs, a radio-style voice says what just played and what's next</string>
-    <!-- Translators: Spoken by Merit DJ between songs. %1$s and %2$s are the song and artist that just played; %3$s and %4$s are the next song and artist. -->
-    <string name="dj_line_1">That was %1$s by %2$s. Up next, %3$s by %4$s.</string>
-    <!-- Translators: Spoken by Merit DJ between songs. Same placeholders as dj_line_1. -->
-    <string name="dj_line_2">You're listening to Merit. That was %2$s with %1$s. Here's %3$s from %4$s.</string>
-    <!-- Translators: Spoken by Merit DJ between songs. Same placeholders as dj_line_1. -->
-    <string name="dj_line_3">Love that one. %1$s, by %2$s. Keeping it going with %4$s and %3$s.</string>
+    <string name="merit_dj_description">A radio-style host talks over the start of the next song: what just played, what's next, and a few shout-outs</string>
+    <string name="dj_style">DJ personality</string>
+    <!-- Translators: Merit DJ personality: a classic radio host. -->
+    <string name="dj_style_radio">Radio host</string>
+    <!-- Translators: Merit DJ personality: calm and relaxed. -->
+    <string name="dj_style_chill">Chill</string>
+    <!-- Translators: Merit DJ personality: excited and energetic. -->
+    <string name="dj_style_hype">Hype</string>
+    <string name="dj_frequency">How often the DJ talks</string>
+    <string name="dj_frequency_every">Every song</string>
+    <string name="dj_frequency_sometimes">Every few songs</string>
+    <string name="dj_frequency_rarely">Now and then</string>
+    <!-- Translators: Spoken by Merit DJ at the start of a listening session in the morning. -->
+    <string name="dj_greeting_morning">Good morning, and welcome to Merit.</string>
+    <string name="dj_greeting_afternoon">Good afternoon, you're tuned in to Merit.</string>
+    <string name="dj_greeting_evening">Good evening, this is Merit.</string>
+    <string name="dj_greeting_night">Late night on Merit. Let's keep it going.</string>
+    <!-- Translators: Spoken by Merit DJ about the song that just ended. %1$s is the song, %2$s the artist. -->
+    <string name="dj_radio_prev_1">That was %1$s by %2$s.</string>
+    <string name="dj_radio_prev_2">You just heard %2$s with %1$s.</string>
+    <string name="dj_radio_prev_3">%1$s, from %2$s.</string>
+    <!-- Translators: Spoken by Merit DJ about the next song. %1$s is the song, %2$s the artist. -->
+    <string name="dj_radio_next_1">Up next, %1$s by %2$s.</string>
+    <string name="dj_radio_next_2">Coming up, here's %2$s with %1$s.</string>
+    <string name="dj_radio_next_3">And now, %1$s.</string>
+    <!-- Translators: Spoken by the calm Merit DJ about the song that just ended. %1$s is the song, %2$s the artist. -->
+    <string name="dj_chill_prev_1">Mm, that was %1$s by %2$s.</string>
+    <string name="dj_chill_prev_2">%2$s there, with %1$s.</string>
+    <string name="dj_chill_prev_3">Nice and easy. That was %1$s.</string>
+    <!-- Translators: Spoken by the calm Merit DJ about the next song. %1$s is the song, %2$s the artist. -->
+    <string name="dj_chill_next_1">Let's slow it down with %1$s by %2$s.</string>
+    <string name="dj_chill_next_2">Here's %2$s. %1$s.</string>
+    <string name="dj_chill_next_3">Sit back for %1$s.</string>
+    <!-- Translators: Spoken by the energetic Merit DJ about the song that just ended. %1$s is the song, %2$s the artist. -->
+    <string name="dj_hype_prev_1">Yes! %1$s by %2$s!</string>
+    <string name="dj_hype_prev_2">That was %2$s going crazy on %1$s!</string>
+    <string name="dj_hype_prev_3">%1$s! What a track!</string>
+    <!-- Translators: Spoken by the energetic Merit DJ about the next song. %1$s is the song, %2$s the artist. -->
+    <string name="dj_hype_next_1">Turn it up, it's %1$s by %2$s!</string>
+    <string name="dj_hype_next_2">Don't go anywhere, %2$s is up next with %1$s!</string>
+    <string name="dj_hype_next_3">Let's go! %1$s!</string>
+    <!-- Translators: Merit DJ shout-out when the next song is liked. %1$s is the next artist (may be unused). -->
+    <string name="dj_callout_favorite">This next one's one of your favorites.</string>
+    <!-- Translators: Merit DJ shout-out when the next song is by the same artist. %1$s is the artist. -->
+    <string name="dj_callout_same_artist">Staying with %1$s.</string>
+    <!-- Translators: Merit DJ shout-out when the user has never played the next song. %1$s is the artist (may be unused). -->
+    <string name="dj_callout_new">Here's something new for you.</string>
     <!-- Translators: Crossfade style that blends songs like a DJ. -->
     <string name="dj_mix">DJ Mix transitions</string>
     <string name="dj_mix_description">Crossfades swap the bass between songs and echo the old song out, like a DJ</string>

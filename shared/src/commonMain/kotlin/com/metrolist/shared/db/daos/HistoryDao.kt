@@ -97,6 +97,9 @@ interface HistoryDao {
     @Query("SELECT * FROM event ORDER BY rowId DESC")
     fun events(): Flow<List<EventWithSong>>
 
+    @Query("SELECT COUNT(*) FROM event WHERE songId = :songId")
+    suspend fun playCountForSong(songId: String): Int
+
     @Transaction
     @Query("SELECT * FROM event ORDER BY rowId DESC LIMIT :limit")
     suspend fun recentEvents(limit: Int): List<EventWithSong>

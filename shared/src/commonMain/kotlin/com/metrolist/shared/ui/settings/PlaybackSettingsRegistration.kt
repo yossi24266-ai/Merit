@@ -15,10 +15,20 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.generated.resources.dj_frequency
+import com.metrolist.shared.generated.resources.dj_frequency_every
+import com.metrolist.shared.generated.resources.dj_frequency_rarely
+import com.metrolist.shared.generated.resources.dj_frequency_sometimes
 import com.metrolist.shared.generated.resources.dj_mix
 import com.metrolist.shared.generated.resources.dj_mix_description
+import com.metrolist.shared.generated.resources.dj_style
+import com.metrolist.shared.generated.resources.dj_style_chill
+import com.metrolist.shared.generated.resources.dj_style_hype
+import com.metrolist.shared.generated.resources.dj_style_radio
 import com.metrolist.shared.generated.resources.merit_dj
 import com.metrolist.shared.generated.resources.merit_dj_description
+import com.metrolist.shared.settings.DjFrequency
+import com.metrolist.shared.settings.DjStyle
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.Settings
@@ -194,6 +204,34 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.merit_dj_description),
                     checked = settings.meritDj,
                 ) { settings.meritDj = it }
+                if (settings.meritDj) {
+                    val styleChoices =
+                        listOf(
+                            SettingsChoice(DjStyle.RADIO.name, stringResource(Res.string.dj_style_radio)),
+                            SettingsChoice(DjStyle.CHILL.name, stringResource(Res.string.dj_style_chill)),
+                            SettingsChoice(DjStyle.HYPE.name, stringResource(Res.string.dj_style_hype)),
+                        )
+                    choice(
+                        id = "meritDjStyle",
+                        title = stringResource(Res.string.dj_style),
+                        valueLabel = styleChoices.first { it.id == settings.djStyle.name }.label,
+                        choices = styleChoices,
+                        selectedChoiceId = settings.djStyle.name,
+                    ) { settings.djStyle = DjStyle.valueOf(it) }
+                    val frequencyChoices =
+                        listOf(
+                            SettingsChoice(DjFrequency.EVERY_SONG.name, stringResource(Res.string.dj_frequency_every)),
+                            SettingsChoice(DjFrequency.SOMETIMES.name, stringResource(Res.string.dj_frequency_sometimes)),
+                            SettingsChoice(DjFrequency.RARELY.name, stringResource(Res.string.dj_frequency_rarely)),
+                        )
+                    choice(
+                        id = "meritDjFrequency",
+                        title = stringResource(Res.string.dj_frequency),
+                        valueLabel = frequencyChoices.first { it.id == settings.djFrequency.name }.label,
+                        choices = frequencyChoices,
+                        selectedChoiceId = settings.djFrequency.name,
+                    ) { settings.djFrequency = DjFrequency.valueOf(it) }
+                }
             }
             if (host.platform == SettingsPlatform.DESKTOP) {
                 val playbackSpeed = host.playbackSpeedOverride ?: settings.playbackSpeed

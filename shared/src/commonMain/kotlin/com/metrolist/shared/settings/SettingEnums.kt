@@ -106,6 +106,20 @@ enum class MeritRoom {
     DREAMY,
 }
 
+// Merit DJ: how often it talks between songs.
+enum class DjFrequency {
+    EVERY_SONG,
+    SOMETIMES,
+    RARELY,
+}
+
+// Merit DJ: personality, which sets its lines and how it speaks.
+enum class DjStyle {
+    RADIO,
+    CHILL,
+    HYPE,
+}
+
 // Merit: one-tap remix styles.
 enum class MeritRemix {
     OFF,

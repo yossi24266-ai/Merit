@@ -82,7 +82,9 @@ import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DjFrequencyKey
 import com.metrolist.shared.constants.DjMixKey
+import com.metrolist.shared.constants.DjStyleKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -467,6 +469,8 @@ class Settings(
     var fxKaraoke by preference(FxKaraokeKey, false)
     var shakeToSkip by preference(ShakeToSkipKey, false)
     var meritDj by preference(MeritDjKey, false)
+    var djFrequency by preference(DjFrequencyKey, DjFrequency.SOMETIMES)
+    var djStyle by preference(DjStyleKey, DjStyle.RADIO)
     var djMix by preference(DjMixKey, false)
     var meritVisualizer by preference(MeritVisualizerKey, true)
     var matchSongBackdrop by preference(MatchSongBackdropKey, SongBackdropStyle.MOVING)

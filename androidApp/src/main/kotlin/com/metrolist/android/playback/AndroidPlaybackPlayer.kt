@@ -87,6 +87,9 @@ interface AndroidPlaybackPlayer {
 
     fun setSleepTimerGain(gain: Float)
 
+    /** Merit DJ: turns the music down under the DJ's voice; 1 is normal. */
+    fun setDjDuckGain(gain: Float) = Unit
+
     fun applyAudioPreferences()
 
     fun setTransitionVolume(level: Float)
