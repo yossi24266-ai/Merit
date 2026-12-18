@@ -92,6 +92,18 @@ enum class MeritBackgroundStyle {
     PHOTO,
 }
 
+// Merit: how "Match the song" paints the background.
+enum class SongBackdropStyle {
+    // A soft, blurred copy of the artwork.
+    ARTWORK,
+
+    // The blurred artwork drifting and breathing slowly.
+    MOVING,
+
+    // Only glowing light in the artwork's colours.
+    COLORS,
+}
+
 enum class ColorThemeSource {
     // The built-in violet, cyan and white Merit palette.
     MERIT,

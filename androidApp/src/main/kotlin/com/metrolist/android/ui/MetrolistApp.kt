@@ -382,6 +382,7 @@ import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -498,7 +499,7 @@ fun MetrolistApp(
             val primary by animateColorAsState(songMoodColors.primary, tween(SONG_MOOD_FADE_MS), label = "songMoodPrimary")
             val secondary by animateColorAsState(songMoodColors.secondary, tween(SONG_MOOD_FADE_MS), label = "songMoodSecondary")
             val tertiary by animateColorAsState(songMoodColors.tertiary, tween(SONG_MOOD_FADE_MS), label = "songMoodTertiary")
-            CustomThemeColors(primary, secondary, tertiary, songMoodColors.surfaceTint)
+            CustomThemeColors(primary, secondary, tertiary, (25 + 60 * Settings.shared.matchSongIntensity.coerceIn(0f, 1f)).roundToInt())
         } else {
             customThemeColors
         }

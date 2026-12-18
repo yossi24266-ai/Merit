@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.metrolist.shared.settings.MeritBackgroundStyle
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.SongBackdropStyle
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -58,9 +59,17 @@ fun Modifier.meritAurora(colorScheme: ColorScheme): Modifier =
         val style = Settings.shared.meritBackground
         val photo = if (style == MeritBackgroundStyle.PHOTO) MeritBackgroundImage.bitmap else null
         val dim = Settings.shared.meritBackgroundDim.coerceIn(0f, 0.9f)
+        val matchSong = Settings.shared.matchSongVibe
+        val songBackdrop = Settings.shared.matchSongBackdrop
+        val songIntensity = Settings.shared.matchSongIntensity.coerceIn(0f, 1f)
+        val songColorsOnly = matchSong && songBackdrop == SongBackdropStyle.COLORS && MeritSongMood.colors != null
+        val reducedMotion = rememberReducedMotion()
         val live =
-            (style == MeritBackgroundStyle.AURORA_FLOW || style == MeritBackgroundStyle.STARFIELD || style == MeritBackgroundStyle.WAVES) &&
-                !rememberReducedMotion()
+            !reducedMotion &&
+                (
+                    style == MeritBackgroundStyle.AURORA_FLOW || style == MeritBackgroundStyle.STARFIELD || style == MeritBackgroundStyle.WAVES ||
+                        (matchSong && songBackdrop != SongBackdropStyle.ARTWORK)
+                )
         val clock =
             if (live) {
                 rememberInfiniteTransition(label = "meritLiveBackground").animateFloat(
@@ -74,7 +83,7 @@ fun Modifier.meritAurora(colorScheme: ColorScheme): Modifier =
             }
         val stars = remember { meritStars() }
         // "Match the song": the current artwork, blurred, cross-fading from one song to the next.
-        val songArtwork = MeritSongMood.artwork.takeIf { Settings.shared.matchSongVibe }
+        val songArtwork = MeritSongMood.artwork.takeIf { matchSong && songBackdrop != SongBackdropStyle.COLORS }
         var shownArtwork by remember { mutableStateOf(songArtwork) }
         var previousArtwork by remember { mutableStateOf<ImageBitmap?>(null) }
         val artworkFade = remember { Animatable(1f) }
@@ -94,11 +103,16 @@ fun Modifier.meritAurora(colorScheme: ColorScheme): Modifier =
             when {
                 current != null || previous != null -> {
                     val dark = colorScheme.surface.luminance() < 0.5f
-                    previous?.let { drawSongArtwork(it, 1f) }
-                    current?.let { drawSongArtwork(it, if (previous != null) artworkFade.value else 1f) }
-                    drawRect(if (dark) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.55f))
+                    val drift = if (songBackdrop == SongBackdropStyle.MOVING && live) t else null
+                    previous?.let { drawSongArtwork(it, 1f, drift) }
+                    current?.let { drawSongArtwork(it, if (previous != null) artworkFade.value else 1f, drift) }
+                    // Stronger intensity lets more of the artwork through the readability veil.
+                    val veil = 0.78f - 0.43f * songIntensity
+                    drawRect(if (dark) Color.Black.copy(alpha = veil) else Color.White.copy(alpha = veil + 0.05f))
                     drawMeritGlow(colorScheme, strengthScale = 0.5f)
                 }
+
+                songColorsOnly -> drawMeritAuroraFlow(colorScheme, t, strengthScale = 0.6f + 0.8f * songIntensity)
 
                 photo != null -> {
                     drawMeritPhoto(photo, dim)
@@ -154,11 +168,17 @@ private const val SONG_ARTWORK_FADE_MS = 900
 private fun DrawScope.drawSongArtwork(
     artwork: ImageBitmap,
     alpha: Float,
+    drift: Float?,
 ) {
-    val side = maxOf(size.width, size.height)
+    // Moving: a slow zoom and pan, like a camera breathing over the cover.
+    val angle = (drift ?: 0f) * 2f * PI.toFloat()
+    val zoom = if (drift == null) 1f else 1.18f + 0.06f * sin(angle * 2f)
+    val side = maxOf(size.width, size.height) * zoom
+    val panX = if (drift == null) 0f else side * 0.05f * cos(angle)
+    val panY = if (drift == null) 0f else side * 0.04f * sin(angle)
     drawImage(
         image = artwork,
-        dstOffset = IntOffset(((size.width - side) / 2f).roundToInt(), ((size.height - side) / 2f).roundToInt()),
+        dstOffset = IntOffset(((size.width - side) / 2f + panX).roundToInt(), ((size.height - side) / 2f + panY).roundToInt()),
         dstSize = IntSize(side.roundToInt(), side.roundToInt()),
         alpha = alpha,
         filterQuality = FilterQuality.High,
@@ -186,8 +206,9 @@ private fun DrawScope.drawMeritPhoto(
 private fun DrawScope.drawMeritAuroraFlow(
     colorScheme: ColorScheme,
     t: Float,
+    strengthScale: Float = 1.3f,
 ) {
-    val strength = colorScheme.auroraStrength() * 1.3f
+    val strength = colorScheme.auroraStrength() * strengthScale
     val angle = t * 2f * PI.toFloat()
     val radius = maxOf(size.width, size.height * 0.45f)
     val blobs =

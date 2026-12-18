@@ -30,6 +30,7 @@ import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
+import com.metrolist.shared.settings.SongBackdropStyle
 import com.metrolist.shared.settings.ThemeMode
 import com.metrolist.shared.settings.ThemePaletteStyle
 import com.metrolist.shared.settings.YouTubeCanvasMode
@@ -57,7 +58,12 @@ import com.metrolist.shared.generated.resources.merit_background_waves
 import com.metrolist.shared.generated.resources.merit_background_photo
 import com.metrolist.shared.generated.resources.merit_background_dim
 import com.metrolist.shared.generated.resources.merit_match_song
+import com.metrolist.shared.generated.resources.merit_match_song_artwork
+import com.metrolist.shared.generated.resources.merit_match_song_backdrop
+import com.metrolist.shared.generated.resources.merit_match_song_colors
 import com.metrolist.shared.generated.resources.merit_match_song_description
+import com.metrolist.shared.generated.resources.merit_match_song_intensity
+import com.metrolist.shared.generated.resources.merit_match_song_moving
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
@@ -211,6 +217,29 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.merit_match_song_description),
                     checked = settings.matchSongVibe,
                 ) { settings.matchSongVibe = it }
+                if (settings.matchSongVibe) {
+                    val backdropChoices =
+                        listOf(
+                            SettingsChoice(SongBackdropStyle.MOVING.name, stringResource(Res.string.merit_match_song_moving)),
+                            SettingsChoice(SongBackdropStyle.ARTWORK.name, stringResource(Res.string.merit_match_song_artwork)),
+                            SettingsChoice(SongBackdropStyle.COLORS.name, stringResource(Res.string.merit_match_song_colors)),
+                        )
+                    choice(
+                        id = "meritMatchSongBackdrop",
+                        title = stringResource(Res.string.merit_match_song_backdrop),
+                        valueLabel = backdropChoices.first { it.id == settings.matchSongBackdrop.name }.label,
+                        choices = backdropChoices,
+                        selectedChoiceId = settings.matchSongBackdrop.name,
+                    ) { id -> settings.matchSongBackdrop = SongBackdropStyle.valueOf(id) }
+                    slider(
+                        id = "meritMatchSongIntensity",
+                        title = stringResource(Res.string.merit_match_song_intensity),
+                        value = settings.matchSongIntensity,
+                        range = 0f..1f,
+                        steps = 9,
+                        valueFormatter = { "${(it * 100).roundToInt()}%" },
+                    ) { settings.matchSongIntensity = it }
+                }
             }
             val dynamicColorTheme = selectedColorTheme == ColorThemeSource.DYNAMIC
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()

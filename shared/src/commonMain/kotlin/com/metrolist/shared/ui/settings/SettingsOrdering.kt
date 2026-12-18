@@ -62,6 +62,8 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "removePhoto",
                         "meritBackgroundDim",
                         "meritMatchSong",
+                        "meritMatchSongBackdrop",
+                        "meritMatchSongIntensity",
                         "matugen",
                         "materialYou",
                         "themeColor",

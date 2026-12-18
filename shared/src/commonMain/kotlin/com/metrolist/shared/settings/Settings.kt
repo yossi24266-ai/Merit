@@ -149,6 +149,8 @@ import com.metrolist.shared.constants.LyricsProgressiveBlurKey
 import com.metrolist.shared.constants.LyricsShareImageStyleKey
 import com.metrolist.shared.constants.LyricsShowOriginalLyricsKey
 import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
+import com.metrolist.shared.constants.MatchSongBackdropKey
+import com.metrolist.shared.constants.MatchSongIntensityKey
 import com.metrolist.shared.constants.MatchSongVibeKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
@@ -447,6 +449,8 @@ class Settings(
     var stretchBestQuality by preference(StretchBestQualityKey, true)
     var stretchNaturalVoices by preference(StretchNaturalVoicesKey, true)
     var matchSongVibe by preference(MatchSongVibeKey, false)
+    var matchSongBackdrop by preference(MatchSongBackdropKey, SongBackdropStyle.MOVING)
+    var matchSongIntensity by preference(MatchSongIntensityKey, 0.6f)
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")
     var equalizerCurrentProfileJson by preference(EqualizerCurrentProfileJsonKey, "")
     var equalizerActiveProfileId by preference(EqualizerActiveProfileIdKey, "")

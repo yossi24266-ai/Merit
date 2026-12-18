@@ -5865,6 +5865,16 @@
     <!-- Translators: Setting that recolours the app and its background from the artwork of the song playing. -->
     <string name="merit_match_song">Match the song</string>
     <string name="merit_match_song_description">The app's colors and background change to fit the artwork of what's playing</string>
+    <!-- Translators: Setting for how the background looks while the app matches the song. -->
+    <string name="merit_match_song_backdrop">Song background</string>
+    <!-- Translators: Background choice: the blurred artwork slowly drifting and zooming. -->
+    <string name="merit_match_song_moving">Moving artwork</string>
+    <!-- Translators: Background choice: a still, blurred copy of the artwork. -->
+    <string name="merit_match_song_artwork">Blurred artwork</string>
+    <!-- Translators: Background choice: only glowing light in the artwork's colors. -->
+    <string name="merit_match_song_colors">Glowing colors</string>
+    <!-- Translators: Slider for how strongly the song's colors show in the app. -->
+    <string name="merit_match_song_intensity">Song color intensity</string>
     <string name="merit_background_choose">Choose a photo</string>
     <string name="merit_background_choose_description">Pick any picture from your phone</string>
     <string name="merit_background_change_description">Pick a different picture</string>
