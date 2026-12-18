@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Rubber Band's single-file build: built-in FFT and resampler, no threads, no external libraries.
 add_library(meritstretch SHARED
             merit_stretch.cpp
+            merit_fx.cpp
             rubberband/single/RubberBandSingle.cpp)
 
 target_compile_options(meritstretch PRIVATE

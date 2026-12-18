@@ -98,6 +98,12 @@ import com.metrolist.shared.constants.ExpressiveMiniPlayerShapeMotionKey
 import com.metrolist.shared.constants.FloatingNavBarKey
 import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
+import com.metrolist.shared.constants.FxBassKey
+import com.metrolist.shared.constants.FxKaraokeKey
+import com.metrolist.shared.constants.FxRemixKey
+import com.metrolist.shared.constants.FxRoomKey
+import com.metrolist.shared.constants.FxSpinKey
+import com.metrolist.shared.constants.FxSpinSecondsKey
 import com.metrolist.shared.constants.GitHubNTransformConfigUrlKey
 import com.metrolist.shared.constants.GitHubNTransformEnabledKey
 import com.metrolist.shared.constants.GlobalLyricsOffsetMsKey
@@ -449,6 +455,12 @@ class Settings(
     var stretchBestQuality by preference(StretchBestQualityKey, true)
     var stretchNaturalVoices by preference(StretchNaturalVoicesKey, true)
     var matchSongVibe by preference(MatchSongVibeKey, false)
+    var fxRoom by preference(FxRoomKey, MeritRoom.OFF)
+    var fxRemix by preference(FxRemixKey, MeritRemix.OFF)
+    var fxSpin by preference(FxSpinKey, false)
+    var fxSpinSeconds by preference(FxSpinSecondsKey, 8f)
+    var fxBass by preference(FxBassKey, 0f)
+    var fxKaraoke by preference(FxKaraokeKey, false)
     var matchSongBackdrop by preference(MatchSongBackdropKey, SongBackdropStyle.MOVING)
     var matchSongIntensity by preference(MatchSongIntensityKey, 0.6f)
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")

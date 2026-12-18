@@ -73,6 +73,7 @@ import com.metrolist.shared.generated.resources.could_not_queue_download
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.download_not_found
 import com.metrolist.shared.generated.resources.equalizer
+import com.metrolist.shared.generated.resources.fx_title
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.music_video_quality_auto
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
@@ -102,6 +103,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.EffectsControls
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
@@ -117,6 +119,7 @@ import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
 import com.metrolist.shared.ui.menu.blockArtistMenuAction
 import com.metrolist.shared.ui.menu.dislikeMenuAction
+import com.metrolist.shared.ui.menu.effectsMenuAction
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
@@ -189,6 +192,7 @@ fun PlayerMenu(
     val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
+    var showEffects by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
     if (showEqualizer) {
         EqualizerDialog(
@@ -264,14 +268,37 @@ fun PlayerMenu(
             )
         } else {
             val motion = rememberNavigationMotion()
-            NavigationBackHandler(enabled = showPlaybackSpeed && !isTv) { showPlaybackSpeed = false }
+            NavigationBackHandler(enabled = (showPlaybackSpeed || showEffects) && !isTv) {
+                showPlaybackSpeed = false
+                showEffects = false
+            }
+            val page =
+                when {
+                    showPlaybackSpeed -> PlayerMenuPage.TEMPO
+                    showEffects -> PlayerMenuPage.EFFECTS
+                    else -> PlayerMenuPage.MENU
+                }
             AnimatedContent(
-                targetState = showPlaybackSpeed,
-                transitionSpec = { motion.transition(isPop = !targetState) },
+                targetState = page,
+                transitionSpec = { motion.transition(isPop = targetState == PlayerMenuPage.MENU) },
                 label = "playerMenuTempoPitch",
-            ) { playbackSpeedPage ->
+            ) { shownPage ->
                 Box(Modifier.blockInput(!transition.acceptsInput(EnterExitState.Visible))) {
-                    if (playbackSpeedPage) {
+                    if (shownPage == PlayerMenuPage.EFFECTS) {
+                        EffectsPage(
+                            speed = playbackSpeed,
+                            onSpeedAndPitch =
+                                if (isInListenTogetherRoom) {
+                                    null
+                                } else {
+                                    { value ->
+                                        onPlaybackSpeedChange(value)
+                                        onPlaybackPitchChange(value)
+                                    }
+                                },
+                            onBack = { showEffects = false },
+                        )
+                    } else if (shownPage == PlayerMenuPage.TEMPO) {
                         PlaybackSpeedPage(
                             speed = playbackSpeed,
                             onSpeedChange = onPlaybackSpeedChange,
@@ -581,6 +608,7 @@ fun PlayerMenu(
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
+                                            effectsMenuAction { showEffects = true },
                                         ),
                                 )
                             }
@@ -589,6 +617,30 @@ fun PlayerMenu(
                 }
             }
         }
+    }
+}
+
+private enum class PlayerMenuPage { MENU, TEMPO, EFFECTS }
+
+@Composable
+private fun EffectsPage(
+    speed: Float,
+    onSpeedAndPitch: ((Float) -> Unit)?,
+    onBack: () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.fx_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+        )
+        EffectsControls(speed = speed, onSpeedAndPitch = onSpeedAndPitch, onDone = onBack)
     }
 }
 

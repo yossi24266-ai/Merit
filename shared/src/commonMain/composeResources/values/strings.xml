@@ -5053,6 +5053,44 @@
     <string name="stretch_natural_voices">Keep voices natural</string>
     <!-- Translators: Supporting text for the option that preserves the character of voices when pitch changes. -->
     <string name="stretch_natural_voices_description">Stops singers sounding like chipmunks or giants when you change the pitch</string>
+    <!-- Translators: Player menu entry and page title for Merit's sound effects (remixes, rooms, 8D, bass, karaoke). -->
+    <string name="fx_title">Effects</string>
+    <!-- Translators: Supporting text for the Effects player menu entry. -->
+    <string name="fx_description">Remixes, rooms, 8D, bass boost and karaoke</string>
+    <!-- Translators: Heading above one-tap remix styles. -->
+    <string name="fx_remix">Remix</string>
+    <string name="fx_remix_off">Original</string>
+    <!-- Translators: Remix style: slower, deeper and with lots of reverb. -->
+    <string name="fx_remix_slowed">Slowed + reverb</string>
+    <!-- Translators: Remix style name: jersey club, a bouncy dance music style. -->
+    <string name="fx_remix_jersey">Jersey club</string>
+    <!-- Translators: Remix style name: phonk, a hip-hop style with heavy 808 bass and cowbells. -->
+    <string name="fx_remix_phonk">Phonk</string>
+    <!-- Translators: Heading above choices that make the song sound like it's playing in a place. -->
+    <string name="fx_room">Room</string>
+    <string name="fx_room_off">None</string>
+    <string name="fx_room_studio">Studio</string>
+    <string name="fx_room_hall">Concert hall</string>
+    <string name="fx_room_stadium">Stadium</string>
+    <string name="fx_room_car">Car</string>
+    <string name="fx_room_bathroom">Bathroom</string>
+    <!-- Translators: Room choice: as if the music is playing in the room next door, heard through the wall. -->
+    <string name="fx_room_next_door">Next door</string>
+    <string name="fx_room_radio">Old radio</string>
+    <string name="fx_room_underwater">Underwater</string>
+    <!-- Translators: Room choice: a soft, long, dreamy reverb. -->
+    <string name="fx_room_dreamy">Dreamy</string>
+    <!-- Translators: 8D audio, an effect where the music seems to circle around your head. -->
+    <string name="fx_8d">8D audio</string>
+    <string name="fx_8d_description">The music circles around your head. Best with headphones</string>
+    <!-- Translators: Slider for how fast the 8D effect circles. -->
+    <string name="fx_8d_speed">Circling speed</string>
+    <string name="fx_bass">Bass boost</string>
+    <!-- Translators: Bass boost amount in decibels, such as +6 dB. -->
+    <string name="fx_bass_value">+%1$d dB</string>
+    <!-- Translators: Karaoke mode that lowers the lead vocals. -->
+    <string name="fx_karaoke">Karaoke</string>
+    <string name="fx_karaoke_description">Lowers the lead vocals so you can sing along. Works best on stereo songs</string>
     <!-- Translators: Option label for using Android AudioTrack hardware processing in the settings. -->
     <string name="audio_track_playback_params">Hardware audio processing</string>
     <!-- Translators: Supporting text beneath the hardware audio processing option in the settings. -->

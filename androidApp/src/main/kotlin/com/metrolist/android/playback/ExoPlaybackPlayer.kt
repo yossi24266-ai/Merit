@@ -58,6 +58,7 @@ import com.metrolist.shared.equalizer.AudioSpectrumMeter
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
+import com.metrolist.shared.playback.MeritEffects
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackFailure
@@ -983,7 +984,7 @@ class ExoPlaybackPlayer(
                 Triple(
                     EqualizerProfiles.configuration,
                     Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
-                    Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
+                    Triple(Settings.shared.audioNormalization, Settings.shared.loudnessLevel, MeritEffects.active),
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
                 .collect { applyAudioPreferences() }
@@ -2110,6 +2111,7 @@ class ExoPlaybackPlayer(
                     pitch = parameters.pitch,
                     crossfade = Settings.shared.crossfadeEnabled,
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
+                    effects = MeritEffects.active,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
                 ).canOffload

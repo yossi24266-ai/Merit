@@ -19,6 +19,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
+import com.merit.stretch.MeritFxNative
 import com.merit.stretch.StretchNative
 import com.metrolist.shared.playback.InstantSilenceDetector
 import com.metrolist.shared.playback.PlaybackSeekSource
@@ -57,6 +58,10 @@ internal class SilenceSkippingSupport(
 
     @Volatile private var equalizer: EqualizerAudioProcessor? = null
 
+    /** Merit's effects engine for this player, when the native library is available. */
+    @Volatile var effects: MeritFxAudioProcessor? = null
+        private set
+
     @Volatile
     var audioOutputDetails: Map<String, String> = emptyMap()
         private set
@@ -74,7 +79,14 @@ internal class SilenceSkippingSupport(
                 return pitchSafeAudioSink(
                     context,
                     enableAudioOutputPlaybackParams,
-                    playoutTracker.wrap(musicAudioProcessorChain(equalizer, *extraProcessors, detector)),
+                    playoutTracker.wrap(
+                        musicAudioProcessorChain(
+                            equalizer,
+                            *extraProcessors,
+                            detector,
+                            *listOfNotNull(MeritFxAudioProcessor().takeIf { MeritFxNative.isAvailable() }?.also { effects = it }).toTypedArray(),
+                        ),
+                    ),
                     outputProvider = {
                         playoutTracker.wrap(
                             audioPositionDiagnostics.wrap(

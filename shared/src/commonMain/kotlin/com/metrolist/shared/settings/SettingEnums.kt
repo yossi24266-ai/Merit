@@ -92,6 +92,28 @@ enum class MeritBackgroundStyle {
     PHOTO,
 }
 
+// Merit: rooms the song can sound like it's playing in.
+enum class MeritRoom {
+    OFF,
+    STUDIO,
+    HALL,
+    STADIUM,
+    CAR,
+    BATHROOM,
+    NEXT_DOOR,
+    OLD_RADIO,
+    UNDERWATER,
+    DREAMY,
+}
+
+// Merit: one-tap remix styles.
+enum class MeritRemix {
+    OFF,
+    SLOWED_REVERB,
+    JERSEY_CLUB,
+    PHONK,
+}
+
 // Merit: how "Match the song" paints the background.
 enum class SongBackdropStyle {
     // A soft, blurred copy of the artwork.

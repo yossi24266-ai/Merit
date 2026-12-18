@@ -9,6 +9,8 @@ import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.dislike_song
 import com.metrolist.shared.generated.resources.dislike_this_song_on_youtube_music
 import com.metrolist.shared.generated.resources.equalizer
+import com.metrolist.shared.generated.resources.fx_description
+import com.metrolist.shared.generated.resources.fx_title
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.remove_dislike
 import com.metrolist.shared.generated.resources.share
@@ -111,6 +113,15 @@ fun equalizerMenuAction(
         MetrolistIcons.Outlined.BarChart,
         stringResource(Res.string.equalizer),
         if (showDescription) stringResource(Res.string.adjust_audio_equalizer) else null,
+        onClick = onOpen,
+    )
+
+@Composable
+fun effectsMenuAction(onOpen: () -> Unit): PlayerMenuAction =
+    PlayerMenuAction(
+        MetrolistIcons.Outlined.AutoAwesome,
+        stringResource(Res.string.fx_title),
+        stringResource(Res.string.fx_description),
         onClick = onOpen,
     )
 
