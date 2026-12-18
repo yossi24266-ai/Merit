@@ -265,6 +265,25 @@ internal class MeritDj(
     // natural than the offline ones, so they win when they're as good or better.
     private fun configureVoice(engine: TextToSpeech) {
         val locale = Locale.getDefault()
+        // The voice the user picked in the phone's text-to-speech settings comes first.
+        val chosen = runCatching { engine.defaultVoice }.getOrNull()
+        if (chosen != null && chosen.locale.language == locale.language) {
+            engine.voice = chosen
+        } else {
+            pickBestVoice(engine, locale)
+        }
+        chimeReady =
+            runCatching {
+                val file = File(context.cacheDir, "merit-dj-chime.wav")
+                if (!file.exists()) writeChime(file)
+                engine.addEarcon(CHIME, file) == TextToSpeech.SUCCESS
+            }.getOrDefault(false)
+    }
+
+    private fun pickBestVoice(
+        engine: TextToSpeech,
+        locale: Locale,
+    ) {
         val voices: Set<Voice> = runCatching { engine.voices }.getOrNull().orEmpty()
         voices
             .filter {
@@ -277,12 +296,6 @@ internal class MeritDj(
                     .thenBy { it.latency },
             ).firstOrNull()
             ?.let { engine.voice = it }
-        chimeReady =
-            runCatching {
-                val file = File(context.cacheDir, "merit-dj-chime.wav")
-                if (!file.exists()) writeChime(file)
-                engine.addEarcon(CHIME, file) == TextToSpeech.SUCCESS
-            }.getOrDefault(false)
     }
 
     private fun shutdownVoice() {
