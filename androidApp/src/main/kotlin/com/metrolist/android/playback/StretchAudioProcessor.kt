@@ -37,8 +37,15 @@ internal class StretchAudioProcessor : BaseAudioProcessor() {
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) throw AudioProcessor.UnhandledAudioFormatException(inputAudioFormat)
-        return if (speed == 1f && pitch == 1f) AudioProcessor.AudioFormat.NOT_SET else inputAudioFormat
+        return inputAudioFormat
     }
+
+    // Media3 configures processors once per format but re-checks isActive on every flush, which is when new
+    // playback parameters take effect, so activity has to follow the current speed and pitch like Sonic's does.
+    override fun isActive(): Boolean = super.isActive() && (speed != 1f || pitch != 1f)
+
+    override fun getDurationAfterProcessorApplied(durationUs: Long): Long =
+        if (isActive) (durationUs / speed.toDouble()).roundToLong() else durationUs
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         val handle = handle
