@@ -103,6 +103,8 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "meritDj",
                         "meritDjStyle",
                         "meritDjFrequency",
+                        "meritDjTalkMode",
+                        "meritDjVoices",
                     )
                 }
 

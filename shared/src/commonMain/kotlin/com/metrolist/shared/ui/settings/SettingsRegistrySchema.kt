@@ -128,6 +128,7 @@ data class SharedSettingsHost(
     val onHomeSectionVisibilityChanged: (String, Boolean) -> Unit = { _, _ -> },
     val fontPrimaryActions: List<SettingsHostAction> = emptyList(),
     val backgroundPhotoActions: List<SettingsHostAction> = emptyList(),
+    val djVoiceActions: List<SettingsHostAction> = emptyList(),
     val fontDownloadActions: List<SettingsHostAction> = emptyList(),
     val privacyDiagnosticActions: List<SettingsHostAction> = emptyList(),
     val onClearSearchHistory: (() -> Unit)? = null,

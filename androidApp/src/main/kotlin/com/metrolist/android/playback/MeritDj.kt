@@ -64,6 +64,7 @@ private const val DUCK_IN_MS = 450L
 private const val DUCK_OUT_MS = 900L
 private const val SESSION_GAP_MS = 45 * 60_000L
 private const val CHIME = "[merit-dj-chime]"
+private const val RESTART_WITHIN_MS = 15_000L
 
 /**
  * Merit DJ: a radio-style host between songs. It talks over the start of the next song with the music
@@ -133,9 +134,18 @@ internal class MeritDj(
         val style = Settings.shared.djStyle
         val line = compose(style, previous, next)
         talking = true
+        val pauseMusic = Settings.shared.djPausesMusic
+        val wasPlaying = player.isPlaying.value
         try {
             applyPersonality(voice, style)
-            duck(from = 1f, to = DUCKED_GAIN, durationMs = DUCK_IN_MS)
+            if (pauseMusic) {
+                // Pause mode: stop the new song, talk, then start it again from the top.
+                duck(from = 1f, to = 0f, durationMs = DUCK_IN_MS)
+                player.pause()
+                player.setDjDuckGain(1f)
+            } else {
+                duck(from = 1f, to = DUCKED_GAIN, durationMs = DUCK_IN_MS)
+            }
             val done = CompletableDeferred<Unit>()
             val id = "merit-dj-${System.nanoTime()}"
             voice.setOnUtteranceProgressListener(
@@ -157,7 +167,14 @@ internal class MeritDj(
             withTimeoutOrNull(SPEECH_TIMEOUT_MS) { done.await() }
             lastTalkAt = System.currentTimeMillis()
         } finally {
-            duck(from = DUCKED_GAIN, to = 1f, durationMs = DUCK_OUT_MS)
+            if (pauseMusic) {
+                if (wasPlaying && player.currentSong.value?.id == next.id) {
+                    if (player.currentPosition.value < RESTART_WITHIN_MS) player.seekTo(0)
+                    player.resume()
+                }
+            } else {
+                duck(from = DUCKED_GAIN, to = 1f, durationMs = DUCK_OUT_MS)
+            }
             talking = false
         }
     }
@@ -213,9 +230,10 @@ internal class MeritDj(
     ) {
         val (rate, pitch) =
             when (style) {
-                DjStyle.CHILL -> 0.92f to 0.94f
-                DjStyle.HYPE -> 1.12f to 1.06f
-                DjStyle.RADIO -> 1.02f to 0.98f
+                // Pitch stays natural: shifting it is what makes phone voices sound robotic.
+                DjStyle.CHILL -> 0.94f to 1f
+                DjStyle.HYPE -> 1.08f to 1f
+                DjStyle.RADIO -> 1f to 1f
             }
         voice.setSpeechRate(rate)
         voice.setPitch(pitch)
@@ -243,7 +261,8 @@ internal class MeritDj(
             }
     }
 
-    // Prefer the most natural voice installed for the phone's own language, offline ones first.
+    // Pick the most natural voice for the phone's own language. Online voices are usually far more
+    // natural than the offline ones, so they win when they're as good or better.
     private fun configureVoice(engine: TextToSpeech) {
         val locale = Locale.getDefault()
         val voices: Set<Voice> = runCatching { engine.voices }.getOrNull().orEmpty()
@@ -252,9 +271,9 @@ internal class MeritDj(
                 it.locale.language == locale.language &&
                     !it.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
             }.sortedWith(
-                compareByDescending<Voice> { it.locale.country == locale.country }
-                    .thenBy { it.isNetworkConnectionRequired }
-                    .thenByDescending { it.quality }
+                compareByDescending<Voice> { it.quality }
+                    .thenByDescending { it.isNetworkConnectionRequired }
+                    .thenByDescending { it.locale.country == locale.country }
                     .thenBy { it.latency },
             ).firstOrNull()
             ?.let { engine.voice = it }

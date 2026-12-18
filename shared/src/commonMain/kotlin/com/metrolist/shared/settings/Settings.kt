@@ -84,6 +84,7 @@ import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.DjFrequencyKey
 import com.metrolist.shared.constants.DjMixKey
+import com.metrolist.shared.constants.DjPausesMusicKey
 import com.metrolist.shared.constants.DjStyleKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
@@ -471,6 +472,7 @@ class Settings(
     var meritDj by preference(MeritDjKey, false)
     var djFrequency by preference(DjFrequencyKey, DjFrequency.SOMETIMES)
     var djStyle by preference(DjStyleKey, DjStyle.RADIO)
+    var djPausesMusic by preference(DjPausesMusicKey, false)
     var djMix by preference(DjMixKey, false)
     var meritVisualizer by preference(MeritVisualizerKey, true)
     var matchSongBackdrop by preference(MatchSongBackdropKey, SongBackdropStyle.MOVING)

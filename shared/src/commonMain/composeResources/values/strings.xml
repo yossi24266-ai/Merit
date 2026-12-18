@@ -5120,6 +5120,13 @@
     <string name="dj_frequency_every">Every song</string>
     <string name="dj_frequency_sometimes">Every few songs</string>
     <string name="dj_frequency_rarely">Now and then</string>
+    <!-- Translators: Setting for whether Merit DJ talks over the music or pauses it. -->
+    <string name="dj_talk_mode">When the DJ talks</string>
+    <string name="dj_talk_over">Talk over the music</string>
+    <string name="dj_talk_pause">Pause the music</string>
+    <!-- Translators: Settings action that opens the phone's text-to-speech settings to install a better voice. -->
+    <string name="dj_better_voice">Get a better DJ voice</string>
+    <string name="dj_better_voice_description">Opens your phone's text-to-speech settings, where you can download more natural voices</string>
     <!-- Translators: Spoken by Merit DJ at the start of a listening session in the morning. -->
     <string name="dj_greeting_morning">Good morning, and welcome to Merit.</string>
     <string name="dj_greeting_afternoon">Good afternoon, you're tuned in to Merit.</string>

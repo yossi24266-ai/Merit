@@ -87,6 +87,8 @@ import com.metrolist.shared.generated.resources.app_font_reset_description
 import com.metrolist.shared.generated.resources.app_language_system
 import com.metrolist.shared.generated.resources.calculating
 import com.metrolist.shared.generated.resources.device_language
+import com.metrolist.shared.generated.resources.dj_better_voice
+import com.metrolist.shared.generated.resources.dj_better_voice_description
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.settings_storage_summary
 import com.metrolist.shared.generated.resources.settings_updates_available_description
@@ -242,6 +244,20 @@ fun SettingsScreen(
             }
         }
     val hasBackgroundPhoto = SharedPreferences.shared.meritBackgroundPhoto.isNotBlank()
+    // Merit DJ: open the phone's text-to-speech settings to install a more natural voice.
+    val djVoiceActions =
+        listOf(
+            SettingsHostAction(
+                id = "meritDjVoices",
+                title = stringResource(Res.string.dj_better_voice),
+                description = stringResource(Res.string.dj_better_voice_description),
+                onClick = {
+                    runCatching {
+                        context.startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                },
+            ),
+        )
     val backgroundPhotoActions =
         listOfNotNull(
             SettingsHostAction(
@@ -538,6 +554,7 @@ fun SettingsScreen(
                     },
                     fontPrimaryActions = fontPrimaryActions,
                     backgroundPhotoActions = backgroundPhotoActions,
+                    djVoiceActions = djVoiceActions,
                     fontDownloadActions = fontDownloadActions,
                     onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
                     onOpenPage = { page ->

@@ -25,6 +25,9 @@ import com.metrolist.shared.generated.resources.dj_style
 import com.metrolist.shared.generated.resources.dj_style_chill
 import com.metrolist.shared.generated.resources.dj_style_hype
 import com.metrolist.shared.generated.resources.dj_style_radio
+import com.metrolist.shared.generated.resources.dj_talk_mode
+import com.metrolist.shared.generated.resources.dj_talk_over
+import com.metrolist.shared.generated.resources.dj_talk_pause
 import com.metrolist.shared.generated.resources.merit_dj
 import com.metrolist.shared.generated.resources.merit_dj_description
 import com.metrolist.shared.settings.DjFrequency
@@ -231,6 +234,22 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         choices = frequencyChoices,
                         selectedChoiceId = settings.djFrequency.name,
                     ) { settings.djFrequency = DjFrequency.valueOf(it) }
+                    val talkChoices =
+                        listOf(
+                            SettingsChoice("OVER", stringResource(Res.string.dj_talk_over)),
+                            SettingsChoice("PAUSE", stringResource(Res.string.dj_talk_pause)),
+                        )
+                    val talkMode = if (settings.djPausesMusic) "PAUSE" else "OVER"
+                    choice(
+                        id = "meritDjTalkMode",
+                        title = stringResource(Res.string.dj_talk_mode),
+                        valueLabel = talkChoices.first { it.id == talkMode }.label,
+                        choices = talkChoices,
+                        selectedChoiceId = talkMode,
+                    ) { settings.djPausesMusic = it == "PAUSE" }
+                    host.djVoiceActions.forEach { item ->
+                        action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
+                    }
                 }
             }
             if (host.platform == SettingsPlatform.DESKTOP) {
