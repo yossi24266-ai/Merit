@@ -5091,6 +5091,30 @@
     <!-- Translators: Karaoke mode that lowers the lead vocals. -->
     <string name="fx_karaoke">Karaoke</string>
     <string name="fx_karaoke_description">Lowers the lead vocals so you can sing along. Works best on stereo songs</string>
+    <!-- Translators: Name of a swipeable feed that plays the best part of new songs. -->
+    <string name="discover_title">Discover</string>
+    <string name="discover_card_subtitle">Swipe through new songs, straight to the best part</string>
+    <string name="discover_hint">Swipe up for the next song · double-tap to like</string>
+    <string name="discover_play_full">Play from the start</string>
+    <string name="discover_empty">Play a song first, and Discover will find more like it.</string>
+    <!-- Translators: Home card title for songs the user played around this date one year ago. -->
+    <string name="time_capsule_title">One year ago this week</string>
+    <!-- Translators: Home card subtitle. %1$s is the song the user played most one year ago this week. -->
+    <string name="time_capsule_subtitle">You had %1$s on repeat. Tap to relive it</string>
+    <!-- Translators: Player menu action that jumps to the chorus or best part of the song. -->
+    <string name="skip_to_best_part">Skip to the best part</string>
+    <string name="skip_to_best_part_description">Jumps to the chorus</string>
+    <string name="shake_to_skip">Shake to skip</string>
+    <string name="shake_to_skip_description">Shake your phone twice to play the next song</string>
+    <!-- Translators: Merit DJ, a voice that talks between songs like a radio host. -->
+    <string name="merit_dj">Merit DJ</string>
+    <string name="merit_dj_description">Every few songs, a radio-style voice says what just played and what's next</string>
+    <!-- Translators: Spoken by Merit DJ between songs. %1$s and %2$s are the song and artist that just played; %3$s and %4$s are the next song and artist. -->
+    <string name="dj_line_1">That was %1$s by %2$s. Up next, %3$s by %4$s.</string>
+    <!-- Translators: Spoken by Merit DJ between songs. Same placeholders as dj_line_1. -->
+    <string name="dj_line_2">You're listening to Merit. That was %2$s with %1$s. Here's %3$s from %4$s.</string>
+    <!-- Translators: Spoken by Merit DJ between songs. Same placeholders as dj_line_1. -->
+    <string name="dj_line_3">Love that one. %1$s, by %2$s. Keeping it going with %4$s and %3$s.</string>
     <!-- Translators: Option label for using Android AudioTrack hardware processing in the settings. -->
     <string name="audio_track_playback_params">Hardware audio processing</string>
     <!-- Translators: Supporting text beneath the hardware audio processing option in the settings. -->

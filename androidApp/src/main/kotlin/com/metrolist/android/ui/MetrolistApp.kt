@@ -203,6 +203,7 @@ import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
 import com.metrolist.android.ui.screens.AutoPlaylistScreen
 import com.metrolist.android.ui.screens.BrowseScreen
+import com.metrolist.android.ui.screens.DiscoverScreen
 import com.metrolist.android.ui.screens.DownloadsScreen
 import com.metrolist.android.ui.screens.HistoryScreen
 import com.metrolist.android.ui.screens.HomeScreen
@@ -486,6 +487,8 @@ fun MetrolistApp(
     if (Settings.shared.blockScreenshots) {
         BlockScreenshots()
     }
+    // Merit: shake the phone to skip to the next song.
+    ShakeDetector(enabled = Settings.shared.shakeToSkip) { playbackViewModel.skipToNext() }
 
     val artworkSeedColor =
         playbackViewModel.seedColor
@@ -2586,6 +2589,7 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
+                onNavigateToDiscover = { navigator.navigate(Screen.Discover) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }
                     navigator.navigate(Screen.Library)
@@ -2943,6 +2947,10 @@ fun getEntryProvider(
 
         entry<Screen.Wrapped>(metadata = navTabMetadata) {
             AndroidWrappedScreen(onBack = { navigator.goBack() })
+        }
+
+        entry<Screen.Discover>(metadata = navTabMetadata) {
+            DiscoverScreen(onBack = { navigator.goBack() }, onOpenPlayer = { navigator.goBack() })
         }
 
         entry<Screen.StatisticsDetail>(metadata = navTabMetadata) { detail ->

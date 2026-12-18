@@ -264,7 +264,7 @@ android {
         applicationId = "com.merit.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 190
+        versionCode = 200
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

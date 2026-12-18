@@ -295,6 +295,7 @@ class MusicService :
     private val widgetManager: MetrolistWidgetManager by inject()
 
     lateinit var player: AndroidPlaybackPlayer
+    private var meritDj: MeritDj? = null
         private set
     lateinit var castManager: JvmCastManager
         private set
@@ -545,6 +546,7 @@ class MusicService :
                 sabrPlaybackCache = audioCacheManager.sabrPlaybackCache,
             )
         restorePlaybackParameters()
+        meritDj = MeritDj(this, serviceScope, player).also { it.start() }
         queueCoordinator =
             AndroidQueueCoordinator(
                 context = this,
@@ -3243,6 +3245,7 @@ class MusicService :
             return
         }
         playbackBenchmark.cancel()
+        meritDj?.release()
         // A failure while saving state must not leak the session, or the next service fails with a duplicate session ID.
         try {
             releasePlaybackState()

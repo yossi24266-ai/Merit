@@ -45,6 +45,9 @@ sealed class Screen : NavKey {
     data object Wrapped : Screen()
 
     @Serializable
+    data object Discover : Screen()
+
+    @Serializable
     data class StatisticsDetail(
         val detail: String,
         val period: String,

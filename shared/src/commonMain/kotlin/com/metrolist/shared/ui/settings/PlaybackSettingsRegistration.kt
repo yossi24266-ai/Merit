@@ -15,6 +15,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.generated.resources.merit_dj
+import com.metrolist.shared.generated.resources.merit_dj_description
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.Settings
@@ -184,6 +186,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.audio_track_playback_params_description),
                     checked = settings.audioTrackPlaybackParams,
                 ) { settings.audioTrackPlaybackParams = it }
+                switch(
+                    id = "meritDj",
+                    title = stringResource(Res.string.merit_dj),
+                    description = stringResource(Res.string.merit_dj_description),
+                    checked = settings.meritDj,
+                ) { settings.meritDj = it }
             }
             if (host.platform == SettingsPlatform.DESKTOP) {
                 val playbackSpeed = host.playbackSpeedOverride ?: settings.playbackSpeed

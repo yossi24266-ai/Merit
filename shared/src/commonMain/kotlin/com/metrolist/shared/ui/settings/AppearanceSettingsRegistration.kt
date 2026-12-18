@@ -64,6 +64,8 @@ import com.metrolist.shared.generated.resources.merit_match_song_colors
 import com.metrolist.shared.generated.resources.merit_match_song_description
 import com.metrolist.shared.generated.resources.merit_match_song_intensity
 import com.metrolist.shared.generated.resources.merit_match_song_moving
+import com.metrolist.shared.generated.resources.shake_to_skip
+import com.metrolist.shared.generated.resources.shake_to_skip_description
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
@@ -680,6 +682,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.appearance_swipe_song_gesture_queue_description),
                     checked = settings.swipeToRemoveFromQueue,
                 ) { settings.swipeToRemoveFromQueue = it }
+                if (host.platform == SettingsPlatform.ANDROID) {
+                    switch(
+                        id = "shakeToSkip",
+                        title = stringResource(Res.string.shake_to_skip),
+                        description = stringResource(Res.string.shake_to_skip_description),
+                        checked = settings.shakeToSkip,
+                    ) { settings.shakeToSkip = it }
+                }
             }
         }
         if (host.platform != SettingsPlatform.DESKTOP) {

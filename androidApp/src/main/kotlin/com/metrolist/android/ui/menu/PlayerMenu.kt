@@ -86,6 +86,8 @@ import com.metrolist.shared.generated.resources.queued_song
 import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.removed_dislike
 import com.metrolist.shared.generated.resources.removed_download
+import com.metrolist.shared.generated.resources.skip_to_best_part
+import com.metrolist.shared.generated.resources.skip_to_best_part_description
 import com.metrolist.shared.generated.resources.song_details
 import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.generated.resources.system_equalizer_unavailable
@@ -97,6 +99,8 @@ import com.metrolist.shared.generated.resources.merit_save_as_file
 import com.metrolist.shared.generated.resources.merit_save_as_file_desc
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
+import com.metrolist.shared.playback.HookFinder
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -170,6 +174,7 @@ fun PlayerMenu(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val database: MusicDatabase = koinInject()
+    val lyricsRepository: LyricsRepository = koinInject()
     val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
     val saveAsFile = rememberSaveAsFile(remember(currentSong) { currentSong?.toSongItem() }, onFinished = onDismiss)
     val downloadManager: SongDownloadManager = koinInject()
@@ -609,6 +614,31 @@ fun PlayerMenu(
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
                                             effectsMenuAction { showEffects = true },
+                                            currentSong?.let { song ->
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Outlined.AutoAwesome,
+                                                    title = stringResource(Res.string.skip_to_best_part),
+                                                    description = stringResource(Res.string.skip_to_best_part_description),
+                                                    onClick = {
+                                                        coroutineScope.launch {
+                                                            val lyrics =
+                                                                runCatching {
+                                                                    lyricsRepository
+                                                                        .getLyrics(
+                                                                            videoId = song.id,
+                                                                            title = song.title,
+                                                                            artist = artistName,
+                                                                            duration = song.duration,
+                                                                        )?.lyrics
+                                                                }.getOrNull()
+                                                            HookFinder
+                                                                .hookStartMs(lyrics, song.duration)
+                                                                ?.let { playerConnection?.seekTo(it) }
+                                                        }
+                                                        onDismiss()
+                                                    },
+                                                )
+                                            },
                                         ),
                                 )
                             }

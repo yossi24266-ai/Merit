@@ -149,6 +149,7 @@ fun HomeScreen(
     onNavigateToPodcast: (String) -> Unit = {},
     onNavigateToRecognition: () -> Unit = {},
     onNavigateToWrapped: () -> Unit = {},
+    onNavigateToDiscover: () -> Unit = {},
     onNavigateToBrowse: (String, String?, String) -> Unit = { _, _, _ -> },
     onNavigateToVideoBrowse: (String, String?, String) -> Unit = onNavigateToBrowse,
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
@@ -372,6 +373,15 @@ fun HomeScreen(
                                 onClick = ::shuffleHomeContent,
                                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp),
                             )
+                        }
+                        item(key = "merit_discover") {
+                            MeritDiscoverCard(
+                                onClick = onNavigateToDiscover,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                            )
+                        }
+                        item(key = "merit_time_capsule") {
+                            TimeCapsuleCard(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp))
                         }
                         item(key = "wrapped_card") {
                             WrappedHomeCard(

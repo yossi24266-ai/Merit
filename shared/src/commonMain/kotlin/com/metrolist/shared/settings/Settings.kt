@@ -159,6 +159,7 @@ import com.metrolist.shared.constants.MatchSongBackdropKey
 import com.metrolist.shared.constants.MatchSongIntensityKey
 import com.metrolist.shared.constants.MatchSongVibeKey
 import com.metrolist.shared.constants.MatugenThemeKey
+import com.metrolist.shared.constants.MeritDjKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
@@ -188,6 +189,7 @@ import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
+import com.metrolist.shared.constants.ShakeToSkipKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
 import com.metrolist.shared.constants.ShowBottomNavLibraryKey
 import com.metrolist.shared.constants.ShowBottomNavSearchKey
@@ -461,6 +463,8 @@ class Settings(
     var fxSpinSeconds by preference(FxSpinSecondsKey, 8f)
     var fxBass by preference(FxBassKey, 0f)
     var fxKaraoke by preference(FxKaraokeKey, false)
+    var shakeToSkip by preference(ShakeToSkipKey, false)
+    var meritDj by preference(MeritDjKey, false)
     var matchSongBackdrop by preference(MatchSongBackdropKey, SongBackdropStyle.MOVING)
     var matchSongIntensity by preference(MatchSongIntensityKey, 0.6f)
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")

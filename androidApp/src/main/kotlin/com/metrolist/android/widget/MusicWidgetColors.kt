@@ -46,9 +46,11 @@ internal data class WidgetThemeConfig(
     val paletteStyle: ThemePaletteStyle,
     // Merit: the Merit or Custom colours, or null when the dynamic colour theme is selected.
     val customColors: CustomThemeColors? = null,
+    // Merit: "Match the song" recolours widgets from the artwork too, whatever the colour theme.
+    val matchSong: Boolean = false,
 ) {
     val songArtworkColorsEnabled: Boolean
-        get() = customColors == null && materialYouEnabled && dynamicTheme
+        get() = matchSong || (customColors == null && materialYouEnabled && dynamicTheme)
 
     companion object {
         fun fromSettings(): WidgetThemeConfig =
@@ -60,6 +62,7 @@ internal data class WidgetThemeConfig(
                 selectedThemeColor = Settings.shared.selectedThemeColor,
                 paletteStyle = Settings.shared.themePaletteStyle,
                 customColors = Settings.shared.activeCustomThemeColors(),
+                matchSong = Settings.shared.matchSongVibe,
             )
     }
 }
@@ -81,6 +84,10 @@ internal fun resolveWidgetColorSchemes(
     fun buildScheme(isDark: Boolean): ColorScheme {
         val base =
             when {
+                config.matchSong && effectiveArtworkSeed != null -> {
+                    themeColorScheme(effectiveArtworkSeed, isDark, ThemePaletteStyle.VIBRANT, contrast)
+                }
+
                 customColors != null -> {
                     customThemeColorScheme(customColors, isDark, contrast)
                 }
