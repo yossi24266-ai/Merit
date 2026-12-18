@@ -89,6 +89,7 @@ internal class MeritDj(
     private var reachedEnd = false
     private var talking = false
     private var lastTalkAt = 0L
+    private var appliedVoice = Settings.shared.djVoice
 
     fun start() {
         scope.launch {
@@ -137,6 +138,10 @@ internal class MeritDj(
         val pauseMusic = Settings.shared.djPausesMusic
         val wasPlaying = player.isPlaying.value
         try {
+            if (Settings.shared.djVoice != appliedVoice) {
+                configureVoice(voice)
+                appliedVoice = Settings.shared.djVoice
+            }
             applyPersonality(voice, style)
             if (pauseMusic) {
                 // Pause mode: stop the new song, talk, then start it again from the top.
@@ -265,9 +270,12 @@ internal class MeritDj(
     // natural than the offline ones, so they win when they're as good or better.
     private fun configureVoice(engine: TextToSpeech) {
         val locale = Locale.getDefault()
-        // The voice the user picked in the phone's text-to-speech settings comes first.
+        // A voice picked in Merit wins, then the one picked in the phone's text-to-speech settings.
+        val picked = Settings.shared.djVoice.takeIf { it.isNotEmpty() }?.let { name -> runCatching { engine.voices }.getOrNull()?.firstOrNull { it.name == name } }
         val chosen = runCatching { engine.defaultVoice }.getOrNull()
-        if (chosen != null && chosen.locale.language == locale.language) {
+        if (picked != null) {
+            engine.voice = picked
+        } else if (chosen != null && chosen.locale.language == locale.language) {
             engine.voice = chosen
         } else {
             pickBestVoice(engine, locale)

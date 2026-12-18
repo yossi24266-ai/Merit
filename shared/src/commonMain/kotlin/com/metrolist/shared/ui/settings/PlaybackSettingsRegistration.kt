@@ -28,6 +28,8 @@ import com.metrolist.shared.generated.resources.dj_style_radio
 import com.metrolist.shared.generated.resources.dj_talk_mode
 import com.metrolist.shared.generated.resources.dj_talk_over
 import com.metrolist.shared.generated.resources.dj_talk_pause
+import com.metrolist.shared.generated.resources.dj_voice
+import com.metrolist.shared.generated.resources.dj_voice_description
 import com.metrolist.shared.generated.resources.merit_dj
 import com.metrolist.shared.generated.resources.merit_dj_description
 import com.metrolist.shared.settings.DjFrequency
@@ -247,6 +249,18 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         choices = talkChoices,
                         selectedChoiceId = talkMode,
                     ) { settings.djPausesMusic = it == "PAUSE" }
+                    val voiceChoices = host.hostChoices[SettingsHostChoice.DJ_VOICE].orEmpty()
+                    if (voiceChoices.isNotEmpty()) {
+                        val selectedVoice = settings.djVoice.takeIf { id -> voiceChoices.any { it.id == id } } ?: voiceChoices.first().id
+                        choice(
+                            id = "meritDjVoice",
+                            title = stringResource(Res.string.dj_voice),
+                            description = stringResource(Res.string.dj_voice_description),
+                            valueLabel = voiceChoices.first { it.id == selectedVoice }.label,
+                            choices = voiceChoices,
+                            selectedChoiceId = selectedVoice,
+                        ) { host.onHostChoiceSelected(SettingsHostChoice.DJ_VOICE, it) }
+                    }
                     host.djVoiceActions.forEach { item ->
                         action(item.id, item.title, item.description, enabled = item.enabled, onClick = item.onClick)
                     }

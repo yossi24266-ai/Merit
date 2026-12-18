@@ -5127,6 +5127,18 @@
     <!-- Translators: Settings action that opens the phone's text-to-speech settings to install a better voice. -->
     <string name="dj_better_voice">Get a better DJ voice</string>
     <string name="dj_better_voice_description">Opens your phone's text-to-speech settings, where you can download more natural voices</string>
+    <string name="dj_voice">DJ voice</string>
+    <string name="dj_voice_description">Every voice installed on your phone. Pick one to hear it</string>
+    <!-- Translators: DJ voice choice that uses the voice set in the phone's text-to-speech settings. -->
+    <string name="dj_voice_default">Phone default</string>
+    <!-- Translators: Name of a text-to-speech voice in the DJ voice list. %1$s is the language (such as English (United States)), %2$d its number among that language's voices. -->
+    <string name="dj_voice_name">%1$s · Voice %2$d</string>
+    <!-- Translators: Tag on a DJ voice that needs an internet connection. -->
+    <string name="dj_voice_online">online</string>
+    <!-- Translators: Tag on a DJ voice that is marked high quality. -->
+    <string name="dj_voice_hq">high quality</string>
+    <!-- Translators: Spoken when previewing a DJ voice. -->
+    <string name="dj_voice_preview">Hey, this is your Merit DJ. Let's play some music.</string>
     <!-- Translators: Spoken by Merit DJ at the start of a listening session in the morning. -->
     <string name="dj_greeting_morning">Good morning, and welcome to Merit.</string>
     <string name="dj_greeting_afternoon">Good afternoon, you're tuned in to Merit.</string>

@@ -244,6 +244,7 @@ fun SettingsScreen(
             }
         }
     val hasBackgroundPhoto = SharedPreferences.shared.meritBackgroundPhoto.isNotBlank()
+    val djVoicePicker = rememberDjVoicePicker()
     // Merit DJ: open the phone's text-to-speech settings to install a more natural voice.
     val djVoiceActions =
         listOf(
@@ -509,6 +510,7 @@ fun SettingsScreen(
                             SettingsHostChoice.APP_LANGUAGE to contentLanguageChoices,
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
                             SettingsHostChoice.APP_ICON to appIconChoices,
+                            SettingsHostChoice.DJ_VOICE to djVoicePicker.choices,
                         ),
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
@@ -536,6 +538,11 @@ fun SettingsScreen(
                                 val icon = AppIcon.fromPreference(selected)
                                 SharedPreferences.shared.appIcon = icon.name
                                 IconUtils.setIcon(context, icon)
+                            }
+
+                            SettingsHostChoice.DJ_VOICE -> {
+                                SharedPreferences.shared.djVoice = selected
+                                djVoicePicker.preview(selected)
                             }
 
                             SettingsHostChoice.ARTIST_ICON_SOURCE,

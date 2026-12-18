@@ -88,6 +88,7 @@ enum class SettingsHostChoice {
     APP_ICON,
     ARTIST_ICON_SOURCE,
     ARTIST_BANNER_SOURCE,
+    DJ_VOICE,
 }
 
 data class SettingsHostAction(
