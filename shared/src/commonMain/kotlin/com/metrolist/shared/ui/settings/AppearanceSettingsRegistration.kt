@@ -64,6 +64,8 @@ import com.metrolist.shared.generated.resources.merit_match_song_colors
 import com.metrolist.shared.generated.resources.merit_match_song_description
 import com.metrolist.shared.generated.resources.merit_match_song_intensity
 import com.metrolist.shared.generated.resources.merit_match_song_moving
+import com.metrolist.shared.generated.resources.merit_visualizer
+import com.metrolist.shared.generated.resources.merit_visualizer_description
 import com.metrolist.shared.generated.resources.shake_to_skip
 import com.metrolist.shared.generated.resources.shake_to_skip_description
 
@@ -219,6 +221,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.merit_match_song_description),
                     checked = settings.matchSongVibe,
                 ) { settings.matchSongVibe = it }
+                switch(
+                    id = "meritVisualizer",
+                    title = stringResource(Res.string.merit_visualizer),
+                    description = stringResource(Res.string.merit_visualizer_description),
+                    checked = settings.meritVisualizer,
+                ) { settings.meritVisualizer = it }
                 if (settings.matchSongVibe) {
                     val backdropChoices =
                         listOf(

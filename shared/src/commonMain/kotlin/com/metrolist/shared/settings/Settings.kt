@@ -161,6 +161,7 @@ import com.metrolist.shared.constants.MatchSongIntensityKey
 import com.metrolist.shared.constants.MatchSongVibeKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MeritDjKey
+import com.metrolist.shared.constants.MeritVisualizerKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
@@ -467,6 +468,7 @@ class Settings(
     var shakeToSkip by preference(ShakeToSkipKey, false)
     var meritDj by preference(MeritDjKey, false)
     var djMix by preference(DjMixKey, false)
+    var meritVisualizer by preference(MeritVisualizerKey, true)
     var matchSongBackdrop by preference(MatchSongBackdropKey, SongBackdropStyle.MOVING)
     var matchSongIntensity by preference(MatchSongIntensityKey, 0.6f)
     var equalizerProfilesJson by preference(EqualizerProfilesJsonKey, "")

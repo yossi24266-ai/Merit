@@ -1855,7 +1855,13 @@ fun PlayerScreen(
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
-                                                                        .meritGlowShadow(albumArtShape, artworkGlowColor, 32.dp)
+                                                                        .meritVisualizer(
+                                                                            enabled = Settings.shared.meritVisualizer,
+                                                                            playing = isPlaying,
+                                                                            shape = albumArtShape,
+                                                                            primary = MaterialTheme.colorScheme.primary,
+                                                                            secondary = MaterialTheme.colorScheme.secondary,
+                                                                        ).meritGlowShadow(albumArtShape, artworkGlowColor, 32.dp)
                                                                         .clip(albumArtShape)
                                                                         .then(
                                                                             if (vinylArtwork) {

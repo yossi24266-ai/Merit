@@ -5930,6 +5930,9 @@
     <!-- Translators: Setting that recolours the app and its background from the artwork of the song playing. -->
     <string name="merit_match_song">Match the song</string>
     <string name="merit_match_song_description">The app's colors and background change to fit the artwork of what's playing</string>
+    <!-- Translators: Setting for animated bars that pulse around the album artwork with the music. -->
+    <string name="merit_visualizer">Music visualizer</string>
+    <string name="merit_visualizer_description">Bars pulse around the artwork in the player with the beat</string>
     <!-- Translators: Setting for how the background looks while the app matches the song. -->
     <string name="merit_match_song_backdrop">Song background</string>
     <!-- Translators: Background choice: the blurred artwork slowly drifting and zooming. -->
