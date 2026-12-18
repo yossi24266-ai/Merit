@@ -6,6 +6,12 @@
 package com.metrolist.shared.ui.theme
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -67,10 +73,33 @@ fun Modifier.meritAurora(colorScheme: ColorScheme): Modifier =
                 remember { mutableFloatStateOf(0f) }
             }
         val stars = remember { meritStars() }
+        // "Match the song": the current artwork, blurred, cross-fading from one song to the next.
+        val songArtwork = MeritSongMood.artwork.takeIf { Settings.shared.matchSongVibe }
+        var shownArtwork by remember { mutableStateOf(songArtwork) }
+        var previousArtwork by remember { mutableStateOf<ImageBitmap?>(null) }
+        val artworkFade = remember { Animatable(1f) }
+        LaunchedEffect(songArtwork) {
+            if (songArtwork === shownArtwork) return@LaunchedEffect
+            previousArtwork = shownArtwork
+            shownArtwork = songArtwork
+            artworkFade.snapTo(0f)
+            artworkFade.animateTo(1f, tween(SONG_ARTWORK_FADE_MS))
+            previousArtwork = null
+        }
         drawBehind {
             if (size.width <= 0f || size.height <= 0f) return@drawBehind
             val t = clock.value
+            val current = shownArtwork
+            val previous = previousArtwork
             when {
+                current != null || previous != null -> {
+                    val dark = colorScheme.surface.luminance() < 0.5f
+                    previous?.let { drawSongArtwork(it, 1f) }
+                    current?.let { drawSongArtwork(it, if (previous != null) artworkFade.value else 1f) }
+                    drawRect(if (dark) Color.Black.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.55f))
+                    drawMeritGlow(colorScheme, strengthScale = 0.5f)
+                }
+
                 photo != null -> {
                     drawMeritPhoto(photo, dim)
                     drawMeritGlow(colorScheme, strengthScale = 0.6f)
@@ -116,6 +145,23 @@ private fun DrawScope.drawMeritGlow(
                 center = Offset(size.width * 0.95f, size.height * 0.06f),
                 radius = radius * 0.75f,
             ),
+    )
+}
+
+private const val SONG_ARTWORK_FADE_MS = 900
+
+/** The song's small pre-blurred artwork, stretched to fill; smooth filtering turns it into soft colour fields. */
+private fun DrawScope.drawSongArtwork(
+    artwork: ImageBitmap,
+    alpha: Float,
+) {
+    val side = maxOf(size.width, size.height)
+    drawImage(
+        image = artwork,
+        dstOffset = IntOffset(((size.width - side) / 2f).roundToInt(), ((size.height - side) / 2f).roundToInt()),
+        dstSize = IntSize(side.roundToInt(), side.roundToInt()),
+        alpha = alpha,
+        filterQuality = FilterQuality.High,
     )
 }
 

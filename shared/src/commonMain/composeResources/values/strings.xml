@@ -5862,6 +5862,9 @@
     <string name="merit_background_waves">Waves (live)</string>
     <string name="merit_background_photo">Your photo</string>
     <string name="merit_background_dim">Photo dimming</string>
+    <!-- Translators: Setting that recolours the app and its background from the artwork of the song playing. -->
+    <string name="merit_match_song">Match the song</string>
+    <string name="merit_match_song_description">The app's colors and background change to fit the artwork of what's playing</string>
     <string name="merit_background_choose">Choose a photo</string>
     <string name="merit_background_choose_description">Pick any picture from your phone</string>
     <string name="merit_background_change_description">Pick a different picture</string>

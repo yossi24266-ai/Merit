@@ -11,8 +11,10 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.LocalOverscrollFactory
@@ -366,6 +368,8 @@ import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.CustomThemeColors
+import com.metrolist.shared.ui.theme.MeritSongMood
 import com.metrolist.shared.ui.theme.activeCustomThemeColors
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.theme.songArtworkThemingActive
@@ -487,9 +491,20 @@ fun MetrolistApp(
             .collectAsState()
             .value
             .takeIf { songArtworkColorsEnabled }
+    // Merit: "Match the song" recolours everything from the artwork, easing from one song's colours to the next.
+    val songMoodColors = MeritSongMood.colors.takeIf { Settings.shared.matchSongVibe }
+    val themeColors =
+        if (songMoodColors != null) {
+            val primary by animateColorAsState(songMoodColors.primary, tween(SONG_MOOD_FADE_MS), label = "songMoodPrimary")
+            val secondary by animateColorAsState(songMoodColors.secondary, tween(SONG_MOOD_FADE_MS), label = "songMoodSecondary")
+            val tertiary by animateColorAsState(songMoodColors.tertiary, tween(SONG_MOOD_FADE_MS), label = "songMoodTertiary")
+            CustomThemeColors(primary, secondary, tertiary, songMoodColors.surfaceTint)
+        } else {
+            customThemeColors
+        }
     MetrolistTheme(
         darkTheme = darkTheme,
-        dynamicColor = customThemeColors == null && materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
+        dynamicColor = themeColors == null && materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
         themeColor =
             resolveThemeSeedColor(
                 materialYouEnabled = materialYouEnabled,
@@ -498,7 +513,7 @@ fun MetrolistApp(
                 artworkSeedColor = artworkSeedColor,
             ),
         pureBlack = pureBlack,
-        customColors = customThemeColors,
+        customColors = themeColors,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
@@ -2994,3 +3009,5 @@ val LocalImmersiveContent = staticCompositionLocalOf<MutableState<Boolean>> { mu
 // The local intent stays true while buffering, and a Cast session holds the install even while paused because installing ends it.
 private fun PlayerConnection.playbackActive() =
     combine(wantsPlaybackState, isPlaying, castState) { wants, playing, cast -> wants || playing || cast.isConnected }
+
+private const val SONG_MOOD_FADE_MS = 900

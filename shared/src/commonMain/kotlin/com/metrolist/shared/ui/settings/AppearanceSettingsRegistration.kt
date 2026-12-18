@@ -56,6 +56,8 @@ import com.metrolist.shared.generated.resources.merit_background_stars
 import com.metrolist.shared.generated.resources.merit_background_waves
 import com.metrolist.shared.generated.resources.merit_background_photo
 import com.metrolist.shared.generated.resources.merit_background_dim
+import com.metrolist.shared.generated.resources.merit_match_song
+import com.metrolist.shared.generated.resources.merit_match_song_description
 
 @Composable
 internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSettingsHost) {
@@ -201,6 +203,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     steps = 16,
                     valueFormatter = { "${(it * 100).roundToInt()}%" },
                 ) { settings.meritBackgroundDim = it }
+            }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "meritMatchSong",
+                    title = stringResource(Res.string.merit_match_song),
+                    description = stringResource(Res.string.merit_match_song_description),
+                    checked = settings.matchSongVibe,
+                ) { settings.matchSongVibe = it }
             }
             val dynamicColorTheme = selectedColorTheme == ColorThemeSource.DYNAMIC
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
