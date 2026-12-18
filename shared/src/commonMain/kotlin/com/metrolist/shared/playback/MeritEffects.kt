@@ -33,10 +33,16 @@ object MeritEffects {
                 fxRoom != MeritRoom.OFF || fxRemix != MeritRemix.OFF || fxSpin || fxBass > 0.05f || fxKaraoke
             }
 
+    /** A parameter block with every effect off. */
+    fun neutral(): FloatArray =
+        FloatArray(PARAM_COUNT).also {
+            it[WIDTH] = 1f
+            it[SPIN_SECONDS] = 8f
+        }
+
     fun parameters(): FloatArray {
         val settings = Settings.shared
-        val p = FloatArray(PARAM_COUNT)
-        p[WIDTH] = 1f
+        val p = neutral()
         p[SPIN_SECONDS] = settings.fxSpinSeconds.coerceIn(3f, 16f)
         val room = if (settings.fxRemix == MeritRemix.SLOWED_REVERB && settings.fxRoom == MeritRoom.OFF) MeritRoom.DREAMY else settings.fxRoom
         applyRoom(p, room)

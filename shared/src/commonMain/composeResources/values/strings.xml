@@ -5115,6 +5115,9 @@
     <string name="dj_line_2">You're listening to Merit. That was %2$s with %1$s. Here's %3$s from %4$s.</string>
     <!-- Translators: Spoken by Merit DJ between songs. Same placeholders as dj_line_1. -->
     <string name="dj_line_3">Love that one. %1$s, by %2$s. Keeping it going with %4$s and %3$s.</string>
+    <!-- Translators: Crossfade style that blends songs like a DJ. -->
+    <string name="dj_mix">DJ Mix transitions</string>
+    <string name="dj_mix_description">Crossfades swap the bass between songs and echo the old song out, like a DJ</string>
     <!-- Translators: Option label for using Android AudioTrack hardware processing in the settings. -->
     <string name="audio_track_playback_params">Hardware audio processing</string>
     <!-- Translators: Supporting text beneath the hardware audio processing option in the settings. -->

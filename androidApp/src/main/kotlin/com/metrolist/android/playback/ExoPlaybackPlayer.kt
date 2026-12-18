@@ -2138,6 +2138,28 @@ class ExoPlaybackPlayer(
         transitionGain = (outgoingLevel / 100f).coerceIn(0f, 1f)
         nextTransitionGain = (incomingLevel / 100f).coerceIn(0f, 1f)
         applyPlaybackGains()
+        applyDjMix(nextTransitionGain)
+    }
+
+    /**
+     * DJ Mix: the incoming song arrives without its bass, the two trade low end halfway through, and the
+     * outgoing song leaves on an echo. [progress] follows the incoming gain from 0 to 1.
+     */
+    private fun applyDjMix(progress: Float) {
+        val outgoing = silenceSupport[exo]?.effects
+        val incoming = nextPlayer?.let { silenceSupport[it]?.effects }
+        if (!Settings.shared.djMix || progress <= 0f || incoming == null) {
+            silenceSupport.values.forEach { support ->
+                support.effects?.transitionHighpassHz = 0f
+                support.effects?.transitionEcho = 0f
+            }
+            return
+        }
+        val swap = progress.coerceIn(0f, 1f)
+        incoming.transitionHighpassHz = if (swap < 0.5f) DJ_MIX_BASS_CUT_HZ * (1f - swap * 2f) + 20f else 0f
+        incoming.transitionEcho = 0f
+        outgoing?.transitionHighpassHz = if (swap > 0.5f) DJ_MIX_BASS_CUT_HZ * (swap - 0.5f) * 2f + 20f else 0f
+        outgoing?.transitionEcho = swap
     }
 
     private fun applyPlaybackGains() {
@@ -4319,3 +4341,5 @@ internal fun Throwable.media3PlaybackFailureCategory(): PlaybackFailureCategory 
 
             else -> PlaybackFailureClassifier.fromThrowable(this)
         }
+
+private const val DJ_MIX_BASS_CUT_HZ = 320f
