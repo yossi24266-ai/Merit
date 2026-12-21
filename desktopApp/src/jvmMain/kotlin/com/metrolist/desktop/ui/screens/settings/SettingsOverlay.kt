@@ -511,7 +511,9 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                     Settings.shared.lyricsAiTargetLanguage = value
                                 }
 
-                                SettingsHostChoice.APP_ICON -> {
+                                SettingsHostChoice.APP_ICON,
+                                SettingsHostChoice.DJ_VOICE,
+                                -> {
                                 }
 
                                 SettingsHostChoice.ARTIST_ICON_SOURCE -> {
