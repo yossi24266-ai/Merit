@@ -1039,6 +1039,23 @@
     <!-- Translators: Label for app icon zenith white in the Android app. -->
     <string name="app_icon_zenith_white">Pearl</string>
     <string name="app_icon_gradient">Glow</string>
+    <!-- Translators: Names of Merit app icon styles. -->
+    <string name="app_icon_merit_neon">Neon</string>
+    <string name="app_icon_merit_sunset">Sunset</string>
+    <string name="app_icon_merit_ocean">Ocean</string>
+    <string name="app_icon_merit_aurora">Aurora</string>
+    <string name="app_icon_merit_vinyl">Vinyl</string>
+    <string name="app_icon_merit_gold">Gold</string>
+    <string name="app_icon_merit_sakura">Sakura</string>
+    <string name="app_icon_merit_mint">Mint</string>
+    <string name="app_icon_merit_lava">Lava</string>
+    <string name="app_icon_merit_galaxy">Galaxy</string>
+    <string name="app_icon_merit_chrome">Chrome</string>
+    <string name="app_icon_merit_synthwave">Synthwave</string>
+    <string name="app_icon_merit_midnight">Midnight</string>
+    <string name="app_icon_merit_terminal">Terminal</string>
+    <string name="app_icon_merit_ice">Ice</string>
+    <string name="app_icon_merit_glass">Glass</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
